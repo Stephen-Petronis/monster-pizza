@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Lentil Me Alone</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: deadpan game-show task, playful
+   IDEA: the task table itself: felt mat, a mixed heap, two bamboo skewers
+   PICTURE: the full-screen table, grains and sticks drawn as sprites
+   COLOUR and TYPE: slate felt, lentil orange, rice cream, wood; Fredoka
+   LAYOUT: game fills the screen, slim HUD on top, buttons bottom-right */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#262a35;color:#f4efe2;font-family:Fredoka,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 12px 14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;pointer-events:none;background:linear-gradient(#1c1f28f0,#1c1f2800)}
+.time{font-size:22px;font-weight:700;margin-right:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{background:#ffffff16;border-radius:999px;padding:5px 10px;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip b{font-weight:700}
+#r b,#pts b{color:#f7963a}#rs b{color:#f6eed6}#clean{color:#9be6b8}#m b{color:#ff9a8a}
+.btns{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:8px}
+button{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:0 18px;border-radius:14px;border:0;background:#f7963a;color:#2a1606;cursor:pointer}
+button.ghost{background:#ffffff1f;color:#f4efe2}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:#13151cc8;padding:20px;z-index:5;overflow:auto}
+.card{max-width:430px;width:100%;background:#2f3442;border-radius:22px;padding:24px 22px;box-shadow:0 20px 60px #0009}
+.card h1{margin:0;font-size:36px;line-height:1.05}
+.card p{margin:10px 0;font-size:16px;line-height:1.45;color:#ddd6c6}
+.card ul{padding-left:18px;margin:10px 0 18px;line-height:1.4;color:#ebe5d6;font-size:15.5px}
+.card li{margin:7px 0}
+.card li b{color:#f7963a}
+.tag{font-size:13px;color:#aaa496;margin-top:2px}
+.big{font-size:52px;font-weight:700;line-height:1;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.stars{font-size:30px;color:#f7963a;letter-spacing:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#pinch{position:fixed;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;background:#7be0b0;color:#10261a;box-shadow:0 6px 20px #0007;touch-action:none;z-index:3;transition:background .15s,opacity .15s;opacity:.1}
+#pinch small{font-size:11px;font-weight:500;margin-top:3px}
+#pinch.on{background:#f7963a;color:#2a1606;opacity:.35}
+.hide{display:none}
+body.big .chip{font-size:18px;padding:7px 13px}body.big .time{font-size:28px}body.big button{font-size:19px;min-height:52px}
+body.big .card p,body.big .card ul{font-size:19px}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <div class="time" id="lvl">Level 1</div>
+  <div class="chip" id="r">Peppercorns <b>0</b>/5</div>
+  <div class="chip" id="rs">Rice <b>0</b>/40</div>
+  <div class="chip hide" id="m">Rice in bowl <b>0</b></div>
+  <div class="chip" id="pts">Points <b>0</b></div>
+  <div class="chip" id="clean">✓ Clean bowl</div>
+  <div class="chip" id="rule">Grains lock in</div>
+  <div class="chip" id="time">0:00</div>
+</div>
+<button id="pinch" class="hide" aria-label="Pinch">Pinch<small id="pinchS">firm</small></button>
+<div class="btns"><button class="ghost" id="bigBtn">Big mode</button><button class="ghost" id="restart">Restart level</button></div>
+
+<div class="ov" id="intro"><div class="card">
+  <h1>Lentil Me Alone</h1>
+  <div class="tag">Prototype · working title</div>
+  <p>A quiet sorting game. Something got into the rice. Find each one and nudge it into its little bowl with your two skewers. Rice goes in the rice bowl if you like, for extra points. No rush.</p>
+  <ul>
+    <li>Grab a skewer anywhere and drag it. <b>Where you grab it matters.</b></li>
+    <li><b>Near the point</b> (pencil grip): steady and precise.</li>
+    <li><b>Near the back</b> (broom grip): the point swings wide and sweeps hard, but it's loose.</li>
+    <li><b>Second finger</b> on the same skewer steers its angle.</li>
+    <li><b>Pinch both points together</b> on a grain to lift it. Looser grips drop it.</li>
+    <li>Holding both skewers? A <b>Pinch</b> button appears between them. Hold it with a third finger and the skewers close like chopsticks, lifting up to 4 grains. Sticks held closer to parallel grip firmer.</li>
+  </ul>
+  <p class="tag">Level 1 is just 5 green peppercorns in a small heap. Early on, found grains lock in and the bowl shoos rice away. Later you sort it all yourself, until it's half and half.</p>
+  <div class="row"><button id="start">Begin</button><button class="ghost hide" id="fromOne">Start over at level 1</button></div>
+  <div class="row"><button class="ghost" id="bigIntro">Big mode: off</button></div>
+  <p class="tag">Big mode zooms everything in with bigger grains and fewer of them. It keeps its own scores.</p>
+</div></div>
+
+<div class="ov hide" id="result"><div class="card">
+  <div class="tag" id="rTag">Level 1 clear</div>
+  <div class="big" id="rPts">0</div>
+  <p class="tag" id="rTime"></p>
+  <p id="rLine"></p>
+  <div class="row"><button id="again">Next level</button><button class="ghost" id="replay">Play again</button></div>
+</div></div>
+
+<script>
+{
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const N=320,HALF=N/2;
+const X=new Float32Array(N),Y=new Float32Array(N),VX=new Float32Array(N),VY=new Float32Array(N),A=new Float32Array(N),WA=new Float32Array(N),HH=new Float32Array(N),RR=new Float32Array(N),T=new Uint8Array(N);
+const CR=new Uint8Array(N),next=new Int32Array(N),LK=new Uint8Array(N),GOT=new Uint8Array(N);
+let dirty=false,points=0,batch=0,batchT=0,batchX=0,batchY=0;const WINDOW=0.6; // seconds that count as "at the same time"
+let W,H,DPR,S,lR,rR,rH,pR,stR,cell,cols,rows,head,dish={x:0,y:0,r:30},felt,spL,spR,spP,n=N,level=1;
+// [intruder type, how many]: 2 = green peppercorn, 1 = red lentil. Rice fills the rest.
+// t: 2 green peppercorn, 1 red lentil. c: how many to find. r: rice grains.
+// lock: a found grain stays put and the bowl sweeps its rice out. ok: rice in the bowl doesn't matter.
+const LEVELS=[
+ {t:2,c:5,r:40,lock:1,ok:1,note:'Five green peppercorns. Breathe.'},
+ {t:2,c:5,r:90,lock:1,ok:1,note:'Same five, a bigger heap.'},
+ {t:2,c:10,r:120,lock:1,ok:1,note:'Ten. You have the feel of the sticks.'},
+ {t:2,c:10,r:160,lock:0,ok:1,note:'No more locking. Careful on the way out.'},
+ {t:2,c:15,r:200,lock:0,ok:1,note:'Fifteen. Sweep, then pick.'},
+ {t:2,c:15,r:200,lock:0,ok:0,note:'Clean bowl, clean mind.'},
+ {t:1,c:20,r:150,lock:0,ok:1,note:'Lentils. They roll.'},
+ {t:1,c:40,r:200,lock:0,ok:0,note:'Forty lentils, not one grain of rice.'},
+ {t:1,c:60,r:200,lock:0,ok:0,note:'Sixty. The bowl is filling up.'},
+ {t:1,c:100,r:200,lock:0,ok:0,note:'A hundred. Nearly a third of the pile.'},
+ {t:1,c:160,r:160,lock:0,ok:0,note:'Half and half. The calm world is sorted. The crazy world comes next.'}];
+const lv=()=>LEVELS[level-1];
+let big=false;try{big=localStorage.getItem('lma-big')==='1'}catch(_){}
+const key=k=>k+(big?'-big':''); // Big mode keeps its own progress and scoreboard
+function loadLevel(){level=1;try{level=Math.max(1,Math.min(LEVELS.length,+localStorage.getItem(key('lma-level2'))||1))}catch(_){}}
+loadLevel();
+const sizeOf=i=>{HH[i]=T[i]?0:rH;RR[i]=T[i]===0?rR:T[i]===1?lR:pR};
+let rbowl={x:0,y:0,r:30};
+function placeDish(){ // two bowls sized in proportion to what goes in them
+  const L0=lv(),c=L0.c,rc=big?Math.round(L0.r*0.5):L0.r,k=Math.max(5.6*S,24*S/Math.sqrt(c));
+  let rp=Math.sqrt(c)*k,rr=Math.sqrt(rc)*k;const mx=Math.min(W*0.22,H*0.15),m=Math.max(rp,rr);
+  if(m>mx){rp*=mx/m;rr*=mx/m}
+  rp=Math.max(rp,16*S);rr=Math.max(rr,16*S);
+  dish={x:W-rp-12*S,y:H*0.7,r:rp};rbowl={x:rr+12*S,y:H*0.7,r:rr};
+}
+let sticks=[],held=[],labels=[],pinch=false,pinchStr=0,pinchPid=null,state='intro',started=false,t0=0,elapsed=0,frameN=0;
+const ptr=new Map();
+let C1x=0,C1y=0,C2x=0,C2y=0;
+const cl=v=>v<0?0:v>1?1:v;
+const $=id=>document.getElementById(id);
+
+function closest(p1x,p1y,q1x,q1y,p2x,p2y,q2x,q2y){
+  const d1x=q1x-p1x,d1y=q1y-p1y,d2x=q2x-p2x,d2y=q2y-p2y,rx=p1x-p2x,ry=p1y-p2y;
+  const a=d1x*d1x+d1y*d1y,e=d2x*d2x+d2y*d2y,f=d2x*rx+d2y*ry;
+  let s=0,t=0;
+  if(a<1e-6&&e<1e-6){}
+  else if(a<1e-6){t=cl(f/e)}
+  else{const c=d1x*rx+d1y*ry;
+    if(e<1e-6){s=cl(-c/a)}
+    else{const b=d1x*d2x+d1y*d2y,den=a*e-b*b;s=den>1e-9?cl((b*f-c*e)/den):0;t=(b*s+f)/e;
+      if(t<0){t=0;s=cl(-c/a)}else if(t>1){t=1;s=cl((b-c)/a)}}}
+  C1x=p1x+d1x*s;C1y=p1y+d1y*s;C2x=p2x+d2x*t;C2y=p2y+d2y*t;
+}
+
+function sprite(w,h,fn){const c=document.createElement('canvas');c.width=Math.ceil(w*DPR);c.height=Math.ceil(h*DPR);const g=c.getContext('2d');g.scale(DPR,DPR);fn(g);c.w=w;c.h=h;return c}
+
+function layout(){
+  DPR=Math.min(window.devicePixelRatio||1,2.5);W=innerWidth;H=innerHeight;
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  S=Math.max(0.85,Math.min(1.5,Math.min(W,H)/420))*(big?1.55:1);
+  lR=3.9*S;rR=2.1*S;rH=4.6*S;pR=3.6*S;stR=2.6*S;cell=Math.ceil(14*S);
+  cols=Math.ceil(W/cell)+2;rows=Math.ceil(H/cell)+2;head=new Int32Array(cols*rows);
+  for(let i=0;i<n;i++)sizeOf(i);
+  placeDish();
+  felt=sprite(W,H,g=>{g.fillStyle='#2f3443';g.fillRect(0,0,W,H);
+    for(let i=0;i<W*H/60;i++){g.fillStyle=Math.random()<.5?'rgba(255,255,255,.035)':'rgba(0,0,0,.08)';g.fillRect(Math.random()*W,Math.random()*H,1.2,1.2)}
+    const v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=v;g.fillRect(0,0,W,H)});
+  spL=sprite(2*lR+2,2*lR+2,g=>{const r=lR,c=r+1,gr=g.createRadialGradient(c-r*.35,c-r*.4,r*.1,c,c,r);gr.addColorStop(0,'#ffbb70');gr.addColorStop(.55,'#f08a2c');gr.addColorStop(1,'#c45a12');g.fillStyle=gr;g.beginPath();g.arc(c,c,r,0,7);g.fill()});
+  spP=sprite(2*pR+2,2*pR+2,g=>{const r=pR,c=r+1,gr=g.createRadialGradient(c-r*.35,c-r*.4,r*.05,c,c,r);gr.addColorStop(0,'#c3d68a');gr.addColorStop(.5,'#7a9a3e');gr.addColorStop(1,'#3e5220');g.fillStyle=gr;g.beginPath();g.arc(c,c,r,0,7);g.fill();g.strokeStyle='rgba(30,45,10,.45)';g.lineWidth=.6;g.beginPath();g.arc(c+r*.2,c+r*.1,r*.45,2,4.2);g.stroke()});
+  spR=sprite(2*(rH+rR)+2,2*rR+2,g=>{const gr=g.createLinearGradient(0,1,0,1+2*rR);gr.addColorStop(0,'#fffbf0');gr.addColorStop(1,'#d8cdaa');g.strokeStyle=gr;g.lineWidth=2*rR;g.lineCap='round';g.beginPath();g.moveTo(1+rR,1+rR);g.lineTo(1+rR+2*rH,1+rR);g.stroke()});
+}
+
+function mkStick(bx,by,th,L){return{px:bx,py:by,s:0,th,thT:th,thGoal:th,om:0,L,vx:0,vy:0,tx:bx,ty:by,ptrs:[],f:0,mode:0}}
+function ends(s){const c=Math.cos(s.th),n=Math.sin(s.th);return[s.px-c*s.s,s.py-n*s.s,s.px+c*(s.L-s.s),s.py+n*(s.L-s.s)]}
+function regrip(s,u){const c=Math.cos(s.th),n=Math.sin(s.th),bx=s.px-c*s.s,by=s.py-n*s.s;s.s=u;s.px=bx+c*u;s.py=by+n*u;s.tx=s.px;s.ty=s.py;s.thT=s.th;s.om=0;s.f=u/s.L}
+
+function reset(){
+  ptr.clear();dropAll(0,0);labels=[];pinch=false;started=false;elapsed=0;LK.fill(0);GOT.fill(0);points=0;dirty=false;batch=0;batchT=0;
+  const L0=lv(),cnt=L0.c;n=(big?Math.round(L0.r*0.5):L0.r)+cnt;placeDish();
+  const cx=W/2,cy=H*0.3;let rx=Math.min(W*0.36,Math.sqrt(n/320)*118*S),ry=Math.min(rx*0.8,H*0.17);
+  for(let i=0;i<n;i++){
+    T[i]=i<cnt?L0.t:0;sizeOf(i);
+    let ok=false,tries=0;
+    while(!ok){
+      const an=Math.random()*Math.PI*2,rd=Math.sqrt(Math.random()),x=cx+Math.cos(an)*rd*rx,y=cy+Math.sin(an)*rd*ry;ok=true;
+      for(let j=0;j<i;j++){const dx=X[j]-x,dy=Y[j]-y,m=(RR[i]+RR[j])*1.05;if(dx*dx+dy*dy<m*m){ok=false;break}}
+      if(ok){X[i]=x;Y[i]=y}
+      if(++tries>60){rx*=1.03;ry*=1.03;tries=0}
+    }
+    A[i]=Math.random()*Math.PI;VX[i]=VY[i]=WA[i]=0;
+  }
+  for(let k=0;k<100;k++){integrate(0);build();pairs();VX.fill(0);VY.fill(0)}
+  const L=Math.min(H*0.42,W*0.85,420*S);
+  const by=H-Math.max(H*0.03,(big?84:74)+18);const g0=rbowl.x+rbowl.r+6*S,g1=dish.x-dish.r-6*S,mid=(g0+g1)/2,sp=Math.min(16*S,(g1-g0)*0.3);sticks=[mkStick(mid-sp,by,-Math.PI/2-0.03,L),mkStick(mid+sp,by,-Math.PI/2+0.03,L)];
+  hud();
+}
+
+function cellOf(x,y){let cx=(x/cell|0)+1,cy=(y/cell|0)+1;cx=cx<0?0:cx>=cols?cols-1:cx;cy=cy<0?0:cy>=rows?rows-1:cy;return cy*cols+cx}
+function build(){head.fill(-1);for(let i=0;i<n;i++){if(CR[i]||LK[i])continue;const c=cellOf(X[i],Y[i]);next[i]=head[c];head[c]=i}}
+
+function collide(i,j){
+  const dx0=X[j]-X[i],dy0=Y[j]-Y[i],ext=HH[i]+RR[i]+HH[j]+RR[j];
+  if(dx0*dx0+dy0*dy0>ext*ext)return;
+  const ci=Math.cos(A[i])*HH[i],si=Math.sin(A[i])*HH[i],cj=Math.cos(A[j])*HH[j],sj=Math.sin(A[j])*HH[j];
+  closest(X[i]-ci,Y[i]-si,X[i]+ci,Y[i]+si,X[j]-cj,Y[j]-sj,X[j]+cj,Y[j]+sj);
+  let nx=C2x-C1x,ny=C2y-C1y;const d2=nx*nx+ny*ny,rs=RR[i]+RR[j];
+  if(d2>=rs*rs)return;
+  let d=Math.sqrt(d2);if(d<1e-4){nx=Math.random()-.5;ny=Math.random()-.5;d=Math.hypot(nx,ny);nx/=d;ny/=d;d=0}else{nx/=d;ny/=d}
+  const ov=(rs-d)*0.5,ax=C1x-X[i],ay=C1y-Y[i],bx=C2x-X[j],by=C2y-Y[j];
+  X[i]-=nx*ov;Y[i]-=ny*ov;X[j]+=nx*ov;Y[j]+=ny*ov;
+  if(HH[i])A[i]+=(ax*-ny-ay*-nx)*ov/(HH[i]*HH[i]+1)*0.5;
+  if(HH[j])A[j]+=(bx*ny-by*nx)*ov/(HH[j]*HH[j]+1)*0.5;
+  const vn=(VX[j]-VX[i])*nx+(VY[j]-VY[i])*ny;
+  if(vn<0){const im=-vn*0.55;VX[i]-=nx*im;VY[i]-=ny*im;VX[j]+=nx*im;VY[j]+=ny*im}
+}
+function pairs(){
+  for(let cy=0;cy<rows;cy++)for(let cx=0;cx<cols;cx++){
+    for(let i=head[cy*cols+cx];i!==-1;i=next[i]){
+      for(let oy=0;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+        if(oy===0&&ox<0)continue;
+        const nx=cx+ox,ny=cy+oy;if(nx<0||nx>=cols||ny>=rows)continue;
+        for(let j=(oy===0&&ox===0)?next[i]:head[ny*cols+nx];j!==-1;j=next[j])collide(i,j);
+      }
+    }
+  }
+}
+
+function integrate(dt){
+  const kR=Math.exp(-7*dt),kL=Math.exp(-1.8*dt),kW=Math.exp(-5*dt),vmax=1600*S,slow=9*S*S;
+  for(let i=0;i<n;i++){
+    if(CR[i]||LK[i])continue;
+    let vx=VX[i],vy=VY[i];const sp=vx*vx+vy*vy;
+    if(sp>vmax*vmax){const f=vmax/Math.sqrt(sp);vx*=f;vy*=f}
+    const k=T[i]?kL:kR;vx*=k;vy*=k;if(sp<slow){vx*=0.85;vy*=0.85}
+    X[i]+=vx*dt;Y[i]+=vy*dt;A[i]+=WA[i]*dt;WA[i]*=kW;
+    const e=HH[i]+RR[i];
+    if(X[i]<e){X[i]=e;vx=Math.abs(vx)*0.3}else if(X[i]>W-e){X[i]=W-e;vx=-Math.abs(vx)*0.3}
+    if(Y[i]<e){Y[i]=e;vy=Math.abs(vy)*0.3}else if(Y[i]>H-e){Y[i]=H-e;vy=-Math.abs(vy)*0.3}
+    VX[i]=vx;VY[i]=vy;
+  }
+}
+
+function stickFrame(fdt){
+  for(const s of sticks){
+    if(!s.ptrs.length){s.vx=s.vy=0;s.om=0;s.mode=0;continue}
+    const p=ptr.get(s.ptrs[0]),tx=p.x+p.ox,ty=p.y+p.oy;
+    let vx=(tx-s.px)/fdt,vy=(ty-s.py)/fdt;const vm=5000*S,sp=Math.hypot(vx,vy);if(sp>vm){vx*=vm/sp;vy*=vm/sp}
+    s.vx=vx;s.vy=vy;s.tx=tx;s.ty=ty;s.mode=1;s.f=s.s/s.L;
+    if(s.ptrs.length>1){
+      const q=ptr.get(s.ptrs[1]),du=q.u-p.u;
+      if(Math.abs(du)>20*S){
+        let dx=q.x+q.ox-tx,dy=q.y+q.oy-ty;if(du<0){dx=-dx;dy=-dy}
+        let th=Math.atan2(dy,dx);while(th-s.th>Math.PI)th-=2*Math.PI;while(th-s.th<-Math.PI)th+=2*Math.PI;
+        s.om=Math.max(-25,Math.min(25,(th-s.th)/fdt));s.thGoal=th;s.mode=2;
+      }
+    }
+  }
+}
+function stickStep(dt){
+  for(const s of sticks){
+    if(!s.mode)continue;
+    s.px+=s.vx*dt;s.py+=s.vy*dt;
+    if(s.mode===2){s.th+=s.om*dt;s.thT=s.th;continue}
+    // Drag on the free length makes the far end trail; wrist stiffness grows the closer you hold to the point.
+    const a=s.s,b=s.L-s.s,R1=(b*b-a*a)/2,R2=(b*b*b+a*a*a)/3;
+    const vp=-s.vx*Math.sin(s.th)+s.vy*Math.cos(s.th),f=s.f,kw=150*f*f+3,dw=14*f+0.6;
+    const al=-6*vp*R1/R2-3*s.om-kw*(s.th-s.thT)-dw*s.om;
+    s.om=Math.max(-9,Math.min(9,s.om+al*dt));s.th+=s.om*dt;
+    s.thT+=(s.th-s.thT)*Math.min(1,0.5*dt);
+  }
+  if(pinch&&sticks[0].ptrs.length&&sticks[1].ptrs.length){ // the Pinch button swings both points toward each other
+    const ea=ends(sticks[0]),eb=ends(sticks[1]),mx=(ea[2]+eb[2])/2,my=(ea[3]+eb[3])/2,k=Math.min(1,(6+10*pinchStr)*dt);
+    for(const s of sticks){if(s.L-s.s<20*S)continue;
+      let g=Math.atan2(my-s.py,mx-s.px);while(g-s.th>Math.PI)g-=2*Math.PI;while(g-s.th<-Math.PI)g+=2*Math.PI;
+      const dth=(g-s.th)*k;s.th+=dth;s.thT=s.th;if(s.mode===2)s.thGoal+=dth;s.om=dth/dt*0.3}
+  }
+}
+function stickHit(s){
+  const e=ends(s),bx=e[0],by=e[1],tx=e[2],ty=e[3],pad=stR+rH+rR+lR;
+  const x0=Math.max(0,((Math.min(bx,tx)-pad)/cell|0)+1),x1=Math.min(cols-1,((Math.max(bx,tx)+pad)/cell|0)+1);
+  const y0=Math.max(0,((Math.min(by,ty)-pad)/cell|0)+1),y1=Math.min(rows-1,((Math.max(by,ty)+pad)/cell|0)+1);
+  if(x0>x1||y0>y1)return;
+  for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++)for(let i=head[cy*cols+cx];i!==-1;i=next[i]){
+    const ci=Math.cos(A[i])*HH[i],si=Math.sin(A[i])*HH[i];
+    closest(bx,by,tx,ty,X[i]-ci,Y[i]-si,X[i]+ci,Y[i]+si);
+    let nx=C2x-C1x,ny=C2y-C1y;const d2=nx*nx+ny*ny,rr=stR+RR[i];
+    if(d2>=rr*rr)continue;
+    let d=Math.sqrt(d2);
+    if(d<1e-4){nx=-Math.sin(s.th);ny=Math.cos(s.th);if((X[i]-bx)*nx+(Y[i]-by)*ny<0){nx=-nx;ny=-ny}d=0}else{nx/=d;ny/=d}
+    const ov=rr-d;X[i]+=nx*ov;Y[i]+=ny*ov;
+    const svx=s.vx-s.om*(C1y-s.py),svy=s.vy+s.om*(C1x-s.px);
+    const rvx=VX[i]-svx,rvy=VY[i]-svy,vn=rvx*nx+rvy*ny;
+    if(vn<0){
+      VX[i]-=nx*vn*1.08;VY[i]-=ny*vn*1.08;
+      const gx=rvx-nx*vn,gy=rvy-ny*vn;VX[i]-=gx*0.2;VY[i]-=gy*0.2;
+      if(HH[i])WA[i]+=((C2x-X[i])*ny-(C2y-Y[i])*nx)*(-vn)/(HH[i]*HH[i]+RR[i]*RR[i])*0.5;
+    }
+  }
+}
+function tipVel(s,e){return[s.vx-s.om*(e[3]-s.py),s.vy+s.om*(e[2]-s.px)]}
+
+function dropAll(vx,vy){for(const h of held){CR[h.i]=0;VX[h.i]=vx;VY[h.i]=vy}held=[]}
+// Pinch strength from the physics of the two sticks: near-parallel sticks with close grips clamp firmly,
+// a wide V or loose broom grips clamp weakly.
+function stickAngle(){const a=sticks[0],b=sticks[1];let d=Math.abs(a.th-b.th)%(2*Math.PI);if(d>Math.PI)d=2*Math.PI-d;return d}
+function carryLogic(fdt){
+  const a=sticks[0],b=sticks[1],ea=ends(a),eb=ends(b);
+  const mx=(ea[2]+eb[2])/2,my=(ea[3]+eb[3])/2,d=Math.hypot(ea[2]-eb[2],ea[3]-eb[3]);
+  const thr=2*lR+2*stR+3*S,both=a.ptrs.length&&b.ptrs.length,pin=pinch&&both;
+  const loose=1-(a.f+b.f)/2,ang=stickAngle();
+  pinchStr=Math.max(0.1,Math.min(1,1-ang/1.2))*(1-0.5*loose);
+  if(held.length){
+    if(!both||(!pin&&d>thr+7*S)){const va=tipVel(a,ea),vb=tipVel(b,eb);dropAll((va[0]+vb[0])*0.25,(va[1]+vb[1])*0.25);return}
+    for(let k=held.length-1;k>=0;k--){const i=held[k].i;
+      let rate=(T[i]?1.5:0.8)*(loose*loose*5+(pin?(1-pinchStr)*2:0))+0.03;if(pin)rate*=0.4;
+      if(Math.random()<rate*fdt){CR[i]=0;VX[i]=VY[i]=0;held.splice(k,1);addLabel(mx,my-24*S,'Slipped!')}}
+  }else if(both&&d<thr){
+    const R=(pin?13:9)*S,max=pin?4:1,c=[];
+    for(let i=0;i<n;i++){if(LK[i])continue;const dx=X[i]-mx,dy=Y[i]-my,q=dx*dx+dy*dy;if(q<R*R)c.push([q,i])}
+    c.sort((p,q)=>p[0]-q[0]);
+    for(const [,i] of c.slice(0,max)){CR[i]=1;VX[i]=VY[i]=0;held.push({i,ox:(X[i]-mx)*0.4,oy:(Y[i]-my)*0.4})}
+    if(held.length)addLabel(mx,my-24*S,held.length>1?'Got '+held.length+'!':'Pinched!');
+  }
+}
+function placeCarried(){
+  if(!held.length)return;const ea=ends(sticks[0]),eb=ends(sticks[1]),mx=(ea[2]+eb[2])/2,my=(ea[3]+eb[3])/2;
+  for(const h of held){X[h.i]=mx+h.ox;Y[h.i]=my+h.oy}
+}
+function score(){
+  let found=0,rice=0,sorted=0;const r2=(dish.r+2*S)**2;
+  for(let i=0;i<n;i++){if(CR[i])continue;const dx=X[i]-dish.x,dy=Y[i]-dish.y,q=dx*dx+dy*dy;
+    if(T[i]){const rt=dish.r+6*S+RR[i]*0.5;if(q<rt*rt)found++}
+    else{if(q<r2)rice++;const ex=X[i]-rbowl.x,ey=Y[i]-rbowl.y,rt=rbowl.r+6*S+RR[i]*0.5;if(ex*ex+ey*ey<rt*rt)sorted++}}
+  return{found,rice,sorted};
+}
+const fmt=t=>{const m=Math.floor(t/60),s=Math.floor(t-m*60);return m+':'+(s<10?'0':'')+s};
+function hud(){
+  const sc=score(),L0=lv(),cnt=L0.c;
+  $('rule').textContent=L0.lock?'Grains lock in':L0.ok?'Stray rice is OK':'Keep them separate';
+  $('lvl').textContent='Level '+level;
+  $('time').textContent=fmt(elapsed);
+  $('pts').innerHTML='Points <b>'+points+'</b>';$('clean').classList.toggle('hide',dirty);
+  $('r').innerHTML=(L0.t===2?'Peppercorns':'Lentils')+' <b>'+sc.found+'</b>/'+cnt;
+  $('rs').innerHTML='Rice <b>'+sc.sorted+'</b>/'+(n-cnt);
+  $('m').innerHTML='Rice in bowl <b>'+sc.rice+'</b>';$('m').classList.toggle('hide',!sc.rice||L0.ok);
+  if(state==='play'&&started&&!held.length&&sc.found>=cnt&&(L0.ok||sc.rice===0))finish();
+}
+function flushBatch(quiet){
+  if(batch>1){const b=10*batch*(batch-1);points+=b;addLabel(dish.x,dish.y-dish.r-34*S,batch+' at once! +'+b)}
+  batch=0;batchT=0;if(!quiet)hud();
+}
+function finish(){
+  if(state!=='play')return;
+  if(batchT>0)flushBatch(1);
+  const clean=!dirty?20*lv().c:0;points+=clean;
+  const fin=score(),rt=n-lv().c,spot=fin.sorted>=rt?5*rt:0;points+=spot;
+  state='done';
+  for(const s of sticks)s.ptrs=[];ptr.clear();dropAll(0,0);pinch=false;
+  const last=level>=LEVELS.length;
+  $('rTag').textContent=(big?'Big mode · ':'')+'Level '+level+' clear';
+  $('rPts').textContent=points+' pts';
+  $('rLine').dataset.clean=(clean?'Clean bowl, not a grain of rice: +'+clean+'. ':'')+(spot?'Every grain of rice in its bowl: +'+spot+'. ':'');
+  let best=0;try{best=+localStorage.getItem(key('lma-best-'+level))||0;if(points>best)localStorage.setItem(key('lma-best-'+level),points)}catch(_){}
+  $('rTime').textContent='Time '+fmt(elapsed)+(points>best&&best?' · New best!':best?' · Best '+best:'');
+  $('rLine').textContent=($('rLine').dataset.clean||'')+lv().note+(last?'':' Next: '+(LEVELS[level].lock?'grains lock in.':LEVELS[level].ok?'stray rice in their bowl is OK.':'keep the rice out of their bowl.'));
+  $('again').textContent=last?'Play it again':'Next level';
+  if(!last){try{localStorage.setItem(key('lma-level2'),level+1)}catch(_){}}
+  $('result').classList.remove('hide');
+}
+function addLabel(x,y,t){labels.push({x,y,t,life:1.3})}
+const gripName=f=>f>0.66?'Pencil grip':f<0.33?'Broom grip':'Mid grip';
+const gripCol=f=>f>0.66?'#7be0b0':f<0.33?'#f7963a':'#f6eed6';
+
+function drawStick(s){
+  const e=ends(s),bx=e[0],by=e[1],tx=e[2],ty=e[3],c=Math.cos(s.th),n=Math.sin(s.th),px=-n*stR,py=c*stR,tl=s.L*0.08,kx=tx-c*tl,ky=ty-n*tl;
+  const path=(o)=>{ctx.beginPath();ctx.moveTo(bx+px+o,by+py+o*1.5);ctx.lineTo(kx+px+o,ky+py+o*1.5);ctx.lineTo(tx+o,ty+o*1.5);ctx.lineTo(kx-px+o,ky-py+o*1.5);ctx.lineTo(bx-px+o,by-py+o*1.5);ctx.closePath()};
+  const lift=s.ptrs.length?5*S:2.5*S;
+  ctx.fillStyle='rgba(0,0,0,.35)';path(lift);ctx.fill();
+  const g=ctx.createLinearGradient(bx+px,by+py,bx-px,by-py);g.addColorStop(0,'#f6e2b0');g.addColorStop(.5,'#dcbc7e');g.addColorStop(1,'#a8834f');
+  ctx.fillStyle=g;path(0);ctx.fill();
+  ctx.strokeStyle='#8a6a3c';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(bx+px,by+py);ctx.lineTo(bx-px,by-py);ctx.stroke();
+  s.ptrs.forEach((id,k)=>{const p=ptr.get(id);if(!p)return;const gx=bx+c*p.u,gy=by+n*p.u;
+    ctx.strokeStyle=k===0?gripCol(p.u/s.L):'rgba(255,255,255,.7)';ctx.lineWidth=2.5;ctx.globalAlpha=.8;
+    ctx.beginPath();ctx.arc(gx,gy,15*S,0,7);ctx.stroke();ctx.globalAlpha=1});
+}
+function draw(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.drawImage(felt,0,0,W,H);
+  ctx.font='700 '+Math.round(13*S)+'px Fredoka,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  const bowl=(d,sp,name,rot)=>{ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(d.x+3*S,d.y+6*S,d.r+6*S,0,7);ctx.fill();
+    const g=ctx.createRadialGradient(d.x-d.r*.3,d.y-d.r*.4,d.r*.1,d.x,d.y,d.r+6*S);g.addColorStop(0,'#f4f0e8');g.addColorStop(.8,'#d9d2c4');g.addColorStop(1,'#b9b0a0');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(d.x,d.y,d.r+6*S,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(120,110,95,.45)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,7);ctx.stroke();
+    ctx.globalAlpha=.22;const k=2.4;ctx.save();ctx.translate(d.x,d.y);if(rot)ctx.rotate(-0.5);ctx.drawImage(sp,-sp.w*k/2,-sp.h*k/2,sp.w*k,sp.h*k);ctx.restore();ctx.globalAlpha=1;
+    ctx.fillStyle='rgba(255,255,255,.6)';const tw=ctx.measureText(name).width/2+6;ctx.fillText(name,Math.max(tw,Math.min(W-tw,d.x)),d.y+d.r+20*S)};
+  bowl(rbowl,spR,'Rice',1);bowl(dish,lv().t===2?spP:spL,lv().t===2?'Peppercorns':'Lentils',0);
+  const rw=spR.w,rh=spR.h;
+  for(let i=0;i<n;i++){
+    if(CR[i])continue;
+    if(T[i]){const sp=T[i]===2?spP:spL,w=sp.w;ctx.drawImage(sp,X[i]-w/2,Y[i]-w/2,w,w)}
+    else{const c=Math.cos(A[i])*DPR,s=Math.sin(A[i])*DPR;ctx.setTransform(c,s,-s,c,X[i]*DPR,Y[i]*DPR);ctx.drawImage(spR,-rw/2,-rh/2,rw,rh);ctx.setTransform(DPR,0,0,DPR,0,0)}
+  }
+  for(const s of sticks)drawStick(s);
+  for(const h of held){
+    const i=h.i,k=1.3;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(X[i]+5*S,Y[i]+8*S,RR[i]+HH[i]*.6,0,7);ctx.fill();
+    if(T[i]){const sp=T[i]===2?spP:spL,w=sp.w*k;ctx.drawImage(sp,X[i]-w/2,Y[i]-w/2,w,w)}
+    else{const c=Math.cos(A[i])*DPR*k,s=Math.sin(A[i])*DPR*k;ctx.setTransform(c,s,-s,c,X[i]*DPR,Y[i]*DPR);ctx.drawImage(spR,-rw/2,-rh/2,rw,rh);ctx.setTransform(DPR,0,0,DPR,0,0)}
+  }
+  ctx.font='700 '+Math.round(16*S)+'px Fredoka,system-ui,sans-serif';
+  for(const l of labels){ctx.globalAlpha=Math.min(1,l.life);ctx.lineWidth=4;ctx.strokeStyle='#1c1f28';ctx.strokeText(l.t,l.x,l.y);ctx.fillStyle='#fff';ctx.fillText(l.t,l.x,l.y)}
+  ctx.globalAlpha=1;
+}
+
+let last=performance.now();
+function frame(now){
+  const fdt=Math.min(0.033,Math.max(0.001,(now-last)/1000));last=now;
+  if(state==='play'){
+    stickFrame(fdt);carryLogic(fdt);
+    const n=4,dt=fdt/n;
+    for(let k=0;k<n;k++){stickStep(dt);integrate(dt);build();pairs();for(const s of sticks)stickHit(s)}
+    for(const s of sticks)if(s.mode){s.px=s.tx;s.py=s.ty;if(s.mode===2)s.th=s.thGoal}
+    placeCarried();
+    { // Pinch button: appears when both sticks are held, sitting between them where a middle finger would press
+      const a=sticks[0],b=sticks[1],pb=$('pinch'),show=state==='play'&&a.ptrs.length&&b.ptrs.length;
+      if(!show){if(!pb.classList.contains('hide')){pb.classList.add('hide');pinch=false;pb.classList.remove('on')}}
+      else{const ea=ends(a),eb=ends(b),gx=(a.px+b.px)/2,gy=(a.py+b.py)/2,tx=(ea[2]+eb[2])/2,ty=(ea[3]+eb[3])/2;
+        let x=gx+(tx-gx)*0.45,y=gy+(ty-gy)*0.45;x=Math.max(44,Math.min(W-44,x));y=Math.max(150,Math.min(H-120,y));
+        if(!pinch){pb.style.transform='translate('+x+'px,'+y+'px) scale('+(0.75+0.35*pinchStr).toFixed(2)+')'}
+        pb.classList.remove('hide');$('pinchS').textContent=pinchStr>0.66?'firm':pinchStr>0.33?'okay':'loose'}
+    }
+    { // 10 points per grain, the first time it reaches the bowl; grains landing together earn a bonus
+      const rin=(dish.r-2*S)**2;
+      for(let i=0;i<n;i++){
+        if(CR[i])continue;
+        const dx=X[i]-dish.x,dy=Y[i]-dish.y;
+        if(!T[i]){if(!dirty&&dx*dx+dy*dy<rin)dirty=true; // any rice in their bowl loses the clean-bowl bonus
+          if(!GOT[i]){const ex=X[i]-rbowl.x,ey=Y[i]-rbowl.y,rt=rbowl.r+6*S+RR[i]*0.5;if(ex*ex+ey*ey<rt*rt){GOT[i]=1;points+=2}}
+          continue}
+        if(GOT[i])continue;
+        const rt=dish.r+6*S+RR[i]*0.5; // touching the plate's rim counts
+        if(dx*dx+dy*dy<rt*rt){GOT[i]=1;points+=10;batch=batchT>0?batch+1:1;batchT=WINDOW;batchX=X[i];batchY=Y[i];
+          if(batch>1)addLabel(dish.x,dish.y-dish.r-16*S,'×'+batch+'!')}
+      }
+      if(batchT>0){batchT-=fdt;if(batchT<=0)flushBatch()}
+    }
+    if(lv().lock){let swept=false;
+      for(let i=0;i<n;i++){ // each grain locks into its own bowl
+        if(LK[i]||CR[i])continue;
+        const bw=T[i]?dish:rbowl,dx=X[i]-bw.x,dy=Y[i]-bw.y,d=Math.hypot(dx,dy)||1,lim=bw.r*0.7;
+        if(d<bw.r+6*S+RR[i]*0.5){LK[i]=1;VX[i]=VY[i]=0;if(d>lim){X[i]=bw.x+dx/d*lim;Y[i]=bw.y+dy/d*lim}
+          if(T[i]){addLabel(X[i],Y[i]-22*S,'Locked in');swept=true}}
+      }
+      if(swept||frameN%20===0)for(let i=0;i<n;i++){ // a bowl gently shoos out whatever doesn't belong
+        if(LK[i]||CR[i])continue;const bw=T[i]?rbowl:dish,dx=X[i]-bw.x,dy=Y[i]-bw.y,d=Math.hypot(dx,dy)||1;
+        if(d<bw.r+4*S){const sp=(swept?260:120)*S;VX[i]=dx/d*sp;VY[i]=dy/d*sp}
+      }
+    }
+    if(started)elapsed=(now-t0)/1000;
+    if(++frameN%6===0)hud();
+  }
+  for(const l of labels){l.life-=fdt;l.y-=20*fdt}
+  labels=labels.filter(l=>l.life>0);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+cv.addEventListener('pointerdown',e=>{
+  if(state!=='play')return;e.preventDefault();
+  const x=e.clientX,y=e.clientY;let best=null,bd=(40*S)**2,bu=0,bcx=0,bcy=0;
+  for(const s of sticks){
+    if(s.ptrs.length>=2)continue;
+    const en=ends(s),dx=en[2]-en[0],dy=en[3]-en[1];
+    const u=cl(((x-en[0])*dx+(y-en[1])*dy)/(s.L*s.L)),cx=en[0]+dx*u,cy=en[1]+dy*u,d=(x-cx)**2+(y-cy)**2;
+    if(d<bd){bd=d;best=s;bu=u*s.L;bcx=cx;bcy=cy}
+  }
+  if(!best)return;
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  const p={id:e.pointerId,u:bu,x,y,ox:bcx-x,oy:bcy-y,s:best};
+  ptr.set(e.pointerId,p);
+  if(!best.ptrs.length){regrip(best,bu);addLabel(x,y-50*S,gripName(bu/best.L))}else addLabel(x,y-50*S,'Steering');
+  best.ptrs.push(e.pointerId);
+  if(!started){started=true;t0=performance.now()}
+});
+cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY}});
+function lift(e){
+  const p=ptr.get(e.pointerId);if(!p)return;ptr.delete(e.pointerId);
+  const s=p.s,k=s.ptrs.indexOf(e.pointerId);if(k<0)return;s.ptrs.splice(k,1);
+  if(k===0&&s.ptrs.length){const q=ptr.get(s.ptrs[0]);regrip(s,q.u);q.ox=s.px-q.x;q.oy=s.py-q.y}
+}
+const pb=$('pinch');
+pb.addEventListener('pointerdown',e=>{e.preventDefault();pinch=true;pinchPid=e.pointerId;pb.classList.add('on');try{pb.setPointerCapture(e.pointerId)}catch(_){}});
+const unpinch=e=>{if(e.pointerId!==pinchPid)return;pinch=false;pinchPid=null;pb.classList.remove('on')};
+pb.addEventListener('pointerup',unpinch);pb.addEventListener('pointercancel',unpinch);
+cv.addEventListener('lostpointercapture',lift);
+// Safety net: when no fingers are on the screen, nothing can be holding a stick.
+addEventListener('touchend',e=>{if(e.touches.length===0){for(const s of sticks)s.ptrs=[];ptr.clear();pinch=false;pinchPid=null;$('pinch').classList.remove('on')}});
+cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
+document.addEventListener('gesturestart',e=>e.preventDefault());
+
+function go(l){level=l;layout();reset();$('result').classList.add('hide');$('intro').classList.add('hide');state='play'}
+function introBtns(){$('start').textContent=level>1?'Continue at level '+level:'Begin';$('fromOne').classList.toggle('hide',level<2);$('bigIntro').textContent='Big mode: '+(big?'on':'off');$('bigBtn').textContent=big?'Normal size':'Big mode';document.body.classList.toggle('big',big)}
+function setBig(v){big=v;try{localStorage.setItem('lma-big',v?'1':'0')}catch(_){}loadLevel();introBtns();layout();reset()}
+introBtns();
+$('bigIntro').onclick=()=>setBig(!big);
+$('bigBtn').onclick=()=>{setBig(!big);if(state!=='intro')go(level)};
+$('start').onclick=()=>go(level);
+$('fromOne').onclick=()=>{try{localStorage.setItem(key('lma-level2'),1)}catch(_){}go(1)};
+$('restart').onclick=()=>go(level);
+$('again').onclick=()=>go(Math.min(LEVELS.length,level+1));
+$('replay').onclick=()=>go(level);
+let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();if(!started)reset()},150)});
+
+layout();reset();requestAnimationFrame(frame);
+}
+</script>
+</body></html>
