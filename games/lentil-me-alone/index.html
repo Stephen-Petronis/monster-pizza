@@ -314,8 +314,8 @@ function placeCarried(){
 function score(){
   let found=0,rice=0,sorted=0;const r2=(dish.r+2*S)**2;
   for(let i=0;i<n;i++){if(CR[i])continue;const dx=X[i]-dish.x,dy=Y[i]-dish.y,q=dx*dx+dy*dy;
-    if(T[i]){const rt=dish.r+6*S+RR[i]*0.5;if(q<rt*rt)found++}
-    else{if(q<r2)rice++;const ex=X[i]-rbowl.x,ey=Y[i]-rbowl.y,rt=rbowl.r+6*S+RR[i]*0.5;if(ex*ex+ey*ey<rt*rt)sorted++}}
+    if(T[i]){const rt=dish.r+6*S+RR[i];if(q<rt*rt)found++}
+    else{if(q<r2)rice++;const ex=X[i]-rbowl.x,ey=Y[i]-rbowl.y,rt=rbowl.r+6*S+RR[i];if(ex*ex+ey*ey<rt*rt)sorted++}}
   return{found,rice,sorted};
 }
 const fmt=t=>{const m=Math.floor(t/60),s=Math.floor(t-m*60);return m+':'+(s<10?'0':'')+s};
@@ -401,8 +401,8 @@ function frame(now){
   const fdt=Math.min(0.033,Math.max(0.001,(now-last)/1000));last=now;
   if(state==='play'){
     stickFrame(fdt);carryLogic(fdt);
-    const n=4,dt=fdt/n;
-    for(let k=0;k<n;k++){stickStep(dt);integrate(dt);build();pairs();for(const s of sticks)stickHit(s)}
+    const steps=4,dt=fdt/steps;
+    for(let k=0;k<steps;k++){stickStep(dt);integrate(dt);build();pairs();for(const s of sticks)stickHit(s)}
     for(const s of sticks)if(s.mode){s.px=s.tx;s.py=s.ty;if(s.mode===2)s.th=s.thGoal}
     placeCarried();
     { // Pinch button: appears when both sticks are held, sitting between them where a middle finger would press
@@ -419,10 +419,10 @@ function frame(now){
         if(CR[i])continue;
         const dx=X[i]-dish.x,dy=Y[i]-dish.y;
         if(!T[i]){if(!dirty&&dx*dx+dy*dy<rin)dirty=true; // any rice in their bowl loses the clean-bowl bonus
-          if(!GOT[i]){const ex=X[i]-rbowl.x,ey=Y[i]-rbowl.y,rt=rbowl.r+6*S+RR[i]*0.5;if(ex*ex+ey*ey<rt*rt){GOT[i]=1;points+=2}}
+          if(!GOT[i]){const ex=X[i]-rbowl.x,ey=Y[i]-rbowl.y,rt=rbowl.r+6*S+RR[i];if(ex*ex+ey*ey<rt*rt){GOT[i]=1;points+=2}}
           continue}
         if(GOT[i])continue;
-        const rt=dish.r+6*S+RR[i]*0.5; // touching the plate's rim counts
+        const rt=dish.r+6*S+RR[i]; // touching the plate's rim counts
         if(dx*dx+dy*dy<rt*rt){GOT[i]=1;points+=10;batch=batchT>0?batch+1:1;batchT=WINDOW;batchX=X[i];batchY=Y[i];
           if(batch>1)addLabel(dish.x,dish.y-dish.r-16*S,'×'+batch+'!')}
       }
@@ -432,7 +432,7 @@ function frame(now){
       for(let i=0;i<n;i++){ // each grain locks into its own bowl
         if(LK[i]||CR[i])continue;
         const bw=T[i]?dish:rbowl,dx=X[i]-bw.x,dy=Y[i]-bw.y,d=Math.hypot(dx,dy)||1,lim=bw.r*0.7;
-        if(d<bw.r+6*S+RR[i]*0.5){LK[i]=1;VX[i]=VY[i]=0;if(d>lim){X[i]=bw.x+dx/d*lim;Y[i]=bw.y+dy/d*lim}
+        if(d<bw.r+6*S+RR[i]){LK[i]=1;VX[i]=VY[i]=0;if(d>lim){X[i]=bw.x+dx/d*lim;Y[i]=bw.y+dy/d*lim}
           if(T[i]){addLabel(X[i],Y[i]-22*S,'Locked in');swept=true}}
       }
       if(swept||frameN%20===0)for(let i=0;i<n;i++){ // a bowl gently shoos out whatever doesn't belong
