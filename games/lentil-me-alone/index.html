@@ -84,7 +84,7 @@ body.big .card p,body.big .card ul{font-size:19px}
     <li><b>Pinch both points together</b> on a grain to lift it. Looser grips drop it.</li>
     <li>Holding both skewers? A <b>Pinch</b> button appears between them. Hold it with a third finger and the skewers close like chopsticks, lifting up to 4 grains. Sticks held closer to parallel grip firmer.</li>
   </ul>
-  <p class="tag">Level 1 is just 5 green peppercorns in a small heap. Early on, found grains lock in and the bowl shoos rice away. Later you sort it all yourself, until it's half and half.</p>
+  <p class="tag">Level 1 is just 5 green peppercorns in a small heap. Early on, grains lock into a clean plate, but any rice on it unlocks everything until you clear it out. Later you sort it all yourself, until it's half and half.</p>
   <div class="worlds"><button class="ghost" id="w1">World 1 · Kitchen</button><button class="ghost" id="w2">World 2 · Quanticular</button></div>
   <p class="tag" id="wNote"></p>
   <div class="row"><button id="start">Begin</button><button class="ghost hide" id="fromOne">Start over at level 1</button></div>
@@ -106,15 +106,15 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const N=320,HALF=N/2;
 const X=new Float32Array(N),Y=new Float32Array(N),VX=new Float32Array(N),VY=new Float32Array(N),A=new Float32Array(N),WA=new Float32Array(N),HH=new Float32Array(N),RR=new Float32Array(N),T=new Uint8Array(N);
 const CD=new Float32Array(N),CR=new Uint8Array(N),next=new Int32Array(N),LK=new Uint8Array(N),GOT=new Uint8Array(N);
-let dirty=false,points=0,batch=0,batchT=0,batchX=0,batchY=0;const WINDOW=0.6; // seconds that count as "at the same time"
+let plateWarn=false,dirty=false,points=0,batch=0,batchT=0,batchX=0,batchY=0;const WINDOW=0.6; // seconds that count as "at the same time"
 let W,H,DPR,S,lR,rR,rH,pR,stR,cell,cols,rows,head,dish={x:0,y:0,r:30},felt,spL,spR,spP,n=N,level=1;
 // [intruder type, how many]: 2 = green peppercorn, 1 = red lentil. Rice fills the rest.
 // t: 2 green peppercorn, 1 red lentil. c: how many to find. r: rice grains.
 // lock: a found grain stays put and the bowl sweeps its rice out. ok: rice in the bowl doesn't matter.
 const LEVELS=[
- {t:2,c:5,r:40,lock:1,ok:1,note:'Five green peppercorns. Breathe.'},
- {t:2,c:5,r:90,lock:1,ok:1,note:'Same five, a bigger heap.'},
- {t:2,c:10,r:120,lock:1,ok:1,note:'Ten. You have the feel of the sticks.'},
+ {t:2,c:5,r:40,lock:1,ok:0,note:'Five green peppercorns. Breathe.'},
+ {t:2,c:5,r:90,lock:1,ok:0,note:'Same five, a bigger heap.'},
+ {t:2,c:10,r:120,lock:1,ok:0,note:'Ten. You have the feel of the sticks.'},
  {t:2,c:10,r:160,lock:0,ok:1,note:'No more locking. Careful on the way out.'},
  {t:2,c:15,r:200,lock:0,ok:1,note:'Fifteen. Sweep, then pick.'},
  {t:2,c:15,r:200,lock:0,ok:0,note:'Clean bowl, clean mind.'},
@@ -370,7 +370,7 @@ function hud(){
   $('clean').textContent='✓ Clean bowl';
   $('rs').classList.remove('hide');
   const sc=score(),L0=lv(),cnt=L0.c;
-  $('rule').textContent=L0.lock?'Grains lock in':L0.ok?'Stray rice is OK':'Keep them separate';
+  $('rule').textContent=L0.lock?'Locks only when clean':L0.ok?'Stray rice is OK':'Keep them separate';
   $('lvl').textContent='Level '+level;
   $('time').textContent=fmt(elapsed);
   $('pts').innerHTML='Points <b>'+points+'</b>';$('clean').classList.toggle('hide',dirty);
@@ -397,7 +397,7 @@ function finish(){
   $('rLine').dataset.clean=(clean?'Clean bowl, not a grain of rice: +'+clean+'. ':'')+(spot?'Every grain of rice in its bowl: +'+spot+'. ':'');
   let best=0;try{best=+localStorage.getItem(key('lma-best-'+level))||0;if(points>best)localStorage.setItem(key('lma-best-'+level),points)}catch(_){}
   $('rTime').textContent='Time '+fmt(elapsed)+(points>best&&best?' · New best!':best?' · Best '+best:'');
-  $('rLine').textContent=($('rLine').dataset.clean||'')+lv().note+(last?'':' Next: '+(LEVELS[level].lock?'grains lock in.':LEVELS[level].ok?'stray rice in their bowl is OK.':'keep the rice out of their bowl.'));
+  $('rLine').textContent=($('rLine').dataset.clean||'')+lv().note+(last?'':' Next: '+(LEVELS[level].lock?'grains lock into a clean plate.':LEVELS[level].ok?'stray rice in their bowl is OK.':'keep the rice out of their bowl.'));
   $('again').textContent=last?'Enter Quanticular':'Next level';
   if(!last){try{localStorage.setItem(key('lma-level2'),level+1)}catch(_){}}
   $('result').classList.remove('hide');
@@ -633,17 +633,21 @@ function frame(now){
       }
       if(batchT>0){batchT-=fdt;if(batchT<=0)flushBatch()}
     }
-    if(lv().lock){let swept=false;
-      for(let i=0;i<n;i++){ // each grain locks into its own bowl
-        if(LK[i]||CR[i])continue;
-        const bw=T[i]?dish:rbowl,dx=X[i]-bw.x,dy=Y[i]-bw.y,d=Math.hypot(dx,dy)||1,lim=bw.r*0.7;
-        if(d<bw.r+6*S+RR[i]){LK[i]=1;VX[i]=VY[i]=0;if(d>lim){X[i]=bw.x+dx/d*lim;Y[i]=bw.y+dy/d*lim}
-          if(T[i]){addLabel(X[i],Y[i]-22*S,'Locked in');swept=true}}
+    if(lv().lock){
+      // A plate only locks while it's clean. Any wrong piece on it unlocks everything there until you clear it out.
+      const bad=(bw,want)=>{for(let i=0;i<n;i++){if(CR[i]||(T[i]>0)===want)continue;const dx=X[i]-bw.x,dy=Y[i]-bw.y,m=bw.r+2*S;if(dx*dx+dy*dy<m*m)return true}return false};
+      const badP=bad(dish,true),badR=bad(rbowl,false);let unP=false,unR=false,lockP=false;
+      for(let i=0;i<n;i++){
+        if(CR[i])continue;const isP=T[i]>0,bw=isP?dish:rbowl,b=isP?badP:badR;
+        if(LK[i]){if(b){LK[i]=0;const a=Math.random()*6.28;VX[i]=Math.cos(a)*30*S;VY[i]=Math.sin(a)*30*S;if(isP)unP=true;else unR=true}continue}
+        if(b)continue;
+        const dx=X[i]-bw.x,dy=Y[i]-bw.y,d=Math.hypot(dx,dy)||1,lim=bw.r*0.7;
+        if(d<bw.r+6*S+RR[i]){LK[i]=1;VX[i]=VY[i]=0;if(d>lim){X[i]=bw.x+dx/d*lim;Y[i]=bw.y+dy/d*lim}if(isP)lockP=true}
       }
-      if(swept||frameN%20===0)for(let i=0;i<n;i++){ // a bowl gently shoos out whatever doesn't belong
-        if(LK[i]||CR[i])continue;const bw=T[i]?rbowl:dish,dx=X[i]-bw.x,dy=Y[i]-bw.y,d=Math.hypot(dx,dy)||1;
-        if(d<bw.r+4*S){const sp=(swept?260:120)*S;VX[i]=dx/d*sp;VY[i]=dy/d*sp}
-      }
+      if(lockP)addLabel(dish.x,dish.y-dish.r-16*S,'Locked in');
+      if(unP)addLabel(dish.x,dish.y-dish.r-16*S,'Unlocked! Clear the plate');
+      if(unR)addLabel(rbowl.x,rbowl.y-rbowl.r-16*S,'Unlocked! Clear the plate');
+      if(badP!==plateWarn){plateWarn=badP;if(badP)addLabel(dish.x,dish.y+dish.r+36*S,'Rice on the plate')}
     }
     }
     if(started)elapsed=(now-t0)/1000;
