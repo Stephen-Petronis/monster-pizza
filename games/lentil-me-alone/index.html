@@ -70,7 +70,7 @@ body.big .card p,body.big .card ul{font-size:19px}
   <div class="chip" id="time">0:00</div>
 </div>
 <button id="pinch" class="hide" aria-label="Pinch">Pinch<small id="pinchS">firm</small></button>
-<div class="btns"><button class="ghost" id="bigBtn">Big mode</button><button class="ghost" id="restart">Restart level</button></div>
+<div class="btns"><button class="ghost" id="menuBtn">Menu</button><button class="ghost" id="bigBtn">Big mode</button><button class="ghost" id="restart">Restart level</button></div>
 
 <div class="ov" id="intro"><div class="card">
   <h1>Lentil Me Alone</h1>
@@ -97,7 +97,7 @@ body.big .card p,body.big .card ul{font-size:19px}
   <div class="big" id="rPts">0</div>
   <p class="tag" id="rTime"></p>
   <p id="rLine"></p>
-  <div class="row"><button id="again">Next level</button><button class="ghost" id="replay">Play again</button></div>
+  <div class="row"><button id="again">Next level</button><button class="ghost" id="replay">Play again</button><button class="ghost" id="menu2">Menu</button></div>
 </div></div>
 
 <script>
@@ -707,6 +707,10 @@ $('fromOne').onclick=()=>{try{localStorage.setItem(key('lma-level2'),1)}catch(_)
 $('restart').onclick=()=>go(level);
 $('again').onclick=()=>{if(world===1&&level>=LEVELS.length){setWorld(2);go(level)}else go(Math.min(LV().length,level+1))};
 $('replay').onclick=()=>go(level);
+function toMenu(){ // quit to the start screen; progress and scores are kept
+  state='intro';for(const s of sticks)s.ptrs=[];ptr.clear();dropAll(0,0);pinch=false;$('pinch').classList.add('hide');
+  $('result').classList.add('hide');loadLevel();introBtns();layout();reset();$('intro').classList.remove('hide');$('intro').scrollTop=0}
+$('menuBtn').onclick=toMenu;$('menu2').onclick=toMenu;
 let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{layout();if(!started)reset()},150)});
 
 layout();reset();requestAnimationFrame(frame);
