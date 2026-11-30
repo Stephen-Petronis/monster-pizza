@@ -277,6 +277,15 @@ function stickFrame(fdt){
     }
   }
 }
+// The phone's edges are walls: if either end of a stick pokes past one, slide the whole stick back in
+// and kill the velocity heading into that wall.
+function clampStick(s){
+  const e=ends(s),m=stR+1;let dx=0,dy=0;
+  const lo=Math.min(e[0],e[2]),hi=Math.max(e[0],e[2]),tp=Math.min(e[1],e[3]),bt=Math.max(e[1],e[3]);
+  if(lo<m)dx=m-lo;else if(hi>W-m)dx=W-m-hi;
+  if(tp<m)dy=m-tp;else if(bt>H-m)dy=H-m-bt;
+  if(dx||dy){s.px+=dx;s.py+=dy;if(dx&&Math.sign(s.vx)!==Math.sign(dx))s.vx=0;if(dy&&Math.sign(s.vy)!==Math.sign(dy))s.vy=0}
+}
 function stickStep(dt){
   for(const s of sticks){
     if(!s.mode)continue;
@@ -289,6 +298,7 @@ function stickStep(dt){
     s.om=Math.max(-9,Math.min(9,s.om+al*dt));s.th+=s.om*dt;
     s.thT+=(s.th-s.thT)*Math.min(1,0.5*dt);
   }
+  for(const s of sticks)clampStick(s);
   if(pinch&&sticks[0].ptrs.length&&sticks[1].ptrs.length){ // the Pinch button swings both points toward each other
     const ea=ends(sticks[0]),eb=ends(sticks[1]),mx=(ea[2]+eb[2])/2,my=(ea[3]+eb[3])/2,k=Math.min(1,(6+10*pinchStr)*dt);
     for(const s of sticks){if(s.L-s.s<20*S)continue;
@@ -596,7 +606,7 @@ function frame(now){
     const steps=4,dt=fdt/steps;
     if(world===2)for(let k=0;k<steps;k++){stickStep(dt);qIntegrate(dt);qPairs();for(const s of sticks)qStickHit(s)}
     else for(let k=0;k<steps;k++){stickStep(dt);integrate(dt);build();pairs();for(const s of sticks)stickHit(s)}
-    for(const s of sticks)if(s.mode){s.px=s.tx;s.py=s.ty;if(s.mode===2)s.th=s.thGoal}
+    for(const s of sticks){if(s.mode){s.px=s.tx;s.py=s.ty;if(s.mode===2)s.th=s.thGoal}clampStick(s)}
     placeCarried();
     { // Pinch button: appears when both sticks are held, sitting between them where a middle finger would press
       const a=sticks[0],b=sticks[1],pb=$('pinch'),show=state==='play'&&a.ptrs.length&&b.ptrs.length;
