@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#05030e">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>NEO NYC — Gang War (v0.58)</title>
+<title>NEO NYC — Gang War (v0.59)</title>
 <style>
   html,body{margin:0;height:100%;background:#03060f;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:ui-monospace,Menlo,Consolas,monospace}
   canvas{display:block;position:fixed;left:0;top:0}
@@ -109,6 +109,8 @@ body.playing.nethost #netBadge{display:block}
 #pOn .seg button.on,#pOn .seg button:focus{border-color:#ff3ad4;color:#fff}
 #onList div{margin:2px 0}
 #netG table{margin:8px auto;font-size:12px}
+html,body{-webkit-touch-callout:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#pOn input{-webkit-user-select:text}
 </style>
 </head>
 <body>
@@ -895,7 +897,7 @@ mkStick('mFire', 'fire'); mkStick('mHit', 'hit'); mkStick('mThrow', 'throw'); mk
 for (const [id, fn] of [['mRide', () => { rideReq = true; }]]) { const el = document.getElementById(id); el.addEventListener('pointerdown', e => { e.preventDefault(); startAudio(); fn(); el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 140); }); }
 const wbar = document.getElementById('wbar');
 { const fb = document.getElementById('fsBtn'), de = document.documentElement, req = de.requestFullscreen || de.webkitRequestFullscreen, help = document.getElementById('fsHelp');
-  let inApp = !!navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches; try { inApp = inApp || !!top.navigator.standalone || top.matchMedia('(display-mode: standalone)').matches; } catch (_) {}
+  let inApp = !!window.NEO_APP || !!navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches; try { inApp = inApp || !!top.navigator.standalone || top.matchMedia('(display-mode: standalone)').matches; } catch (_) {}
   const iOS = /iPhone|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1 && !req);
   if (!inApp && (req || iOS)) fb.classList.add('can');
   document.getElementById('fsHelpX').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); help.classList.remove('on'); });
