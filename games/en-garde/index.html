@@ -18,15 +18,16 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font:16px/1.4 Rubik,system-ui,sans-serif}
 #app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #c{flex:1;width:100%;display:block}
-#pad{flex:none;height:min(34vh,250px);display:grid;grid-template-columns:1.25fr 1fr;gap:10px;padding:10px 12px 14px;background:linear-gradient(#1d1230,#0d0816);border-top:3px solid #3a2560}
-.dp{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
+#pad{flex:none;height:min(36vh,270px);display:grid;grid-template-columns:1fr 1.35fr 1fr;grid-template-rows:.8fr 1.4fr .8fr;gap:8px;padding:10px 12px 14px;background:linear-gradient(#1d1230,#0d0816);border-top:3px solid #3a2560}
 .b{appearance:none;border:0;border-radius:18px;font:800 22px/1 Rubik,sans-serif;color:#1a1024;background:linear-gradient(#f3ead8,#c9bda5);box-shadow:0 5px 0 #6d5f4a,0 8px 14px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:none;cursor:pointer;min-height:44px}
 .b small{font-size:11px;letter-spacing:.02em}
 .b.on{transform:translateY(4px);box-shadow:0 1px 0 #6d5f4a}
 .b:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.l{grid-row:1/3;grid-column:1}.r{grid-row:1/3;grid-column:3}.d{grid-row:2;grid-column:2}
-.mini{grid-row:1;grid-column:2;font-size:13px;background:#3a2560;color:#e8dcff;box-shadow:0 4px 0 #1f1236}
-.ac{display:grid;grid-template-rows:1fr 1.6fr;gap:8px}
+.l{grid-row:1/4;grid-column:1;font-size:30px}.r{grid-row:1/4;grid-column:3;font-size:30px}
+.top{grid-row:1;grid-column:2;display:grid;grid-template-columns:1fr 44px;gap:6px}
+.t{grid-row:2;grid-column:2}.d{grid-row:3;grid-column:2;flex-direction:row;gap:6px}
+.mini{font-size:15px;background:#3a2560;color:#e8dcff;box-shadow:0 4px 0 #1f1236;border-radius:14px}
+.s{flex-direction:row;gap:6px}
 .t{background:linear-gradient(#ff6b77,#d92f43);color:#fff;font:400 24px/1 Bungee,Rubik,sans-serif;box-shadow:0 6px 0 #7d1422,0 8px 14px rgba(0,0,0,.4)}
 .t.on{box-shadow:0 1px 0 #7d1422}
 .s{background:linear-gradient(#ffe27a,#e8a920);box-shadow:0 5px 0 #7a5410}
@@ -38,16 +39,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 <div id="app">
 <canvas id="c" aria-label="Fencing duel"></canvas>
 <div id="pad">
- <div class="dp">
-  <button class="b l" data-k="L" aria-label="Parry left">◀<small>PARRY</small></button>
-  <button class="b mini" id="mute" aria-label="Sound on or off">🔊</button>
-  <button class="b d" data-k="D" aria-label="Duck">▼<small>DUCK</small></button>
-  <button class="b r" data-k="R" aria-label="Parry right">▶<small>PARRY</small></button>
- </div>
- <div class="ac">
+ <button class="b l" data-k="L" aria-label="Parry left">◀<small>PARRY</small></button>
+ <div class="top">
   <button class="b s" data-k="S" aria-label="Fleche star attack">★<small>FLÈCHE</small></button>
-  <button class="b t" data-k="T" aria-label="Thrust">THRUST</button>
+  <button class="b mini" id="mute" aria-label="Sound on or off">🔊</button>
  </div>
+ <button class="b t" data-k="T" aria-label="Thrust">THRUST</button>
+ <button class="b d" data-k="D" aria-label="Duck">▼<small>DUCK</small></button>
+ <button class="b r" data-k="R" aria-label="Parry right">▶<small>PARRY</small></button>
 </div>
 </div>
 <script>
