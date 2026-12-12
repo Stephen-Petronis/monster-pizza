@@ -123,6 +123,13 @@ button:focus-visible,a:focus-visible{outline:3px dashed var(--cheese);outline-of
 .cab .coin s{display:block;width:calc(.8*var(--u));height:calc(2.6*var(--u));background:#d24a2f;box-shadow:0 0 calc(1*var(--u)) #ff7b55;border-radius:2px;text-decoration:none}
 .cab .coin small{font-family:var(--f-arcade);font-size:calc(1.05*var(--u));color:var(--cheese);letter-spacing:.06em;white-space:nowrap}
 
+/* soon: true in games.js — a COMING SOON sash, but the game still plays */
+.cab .soon{position:absolute;left:-7%;right:-7%;top:55%;z-index:3;pointer-events:none;transform:rotate(-11deg);background:var(--cheese);color:var(--ink);
+  border:calc(.5*var(--u)) solid var(--ink);box-shadow:0 calc(.6*var(--u)) 0 rgba(0,0,0,.35);font-family:var(--f-display);font-size:calc(3*var(--u));line-height:1.5;text-align:center;letter-spacing:.04em}
+.cab .soon small{display:block;font-size:.5em;line-height:1.3;padding-bottom:.25em}
+.cab.art .soon{left:-2%;right:-2%}
+.note .soonnote{display:block;margin-top:.4em;font-weight:800;color:var(--sauce)}
+
 /* a cabinet drawn as one piece of art */
 .cab.art{width:calc(74*var(--u)*var(--ar,.54));left:50%;transform:translateX(-50%);filter:drop-shadow(0 0 calc(2*var(--u)) rgba(255,214,120,.25))}
 .cab.art:hover,.cab.art:focus-visible{transform:translateX(-50%) translateY(calc(-1*var(--u))) rotate(-.6deg)}
@@ -833,7 +840,8 @@ let lightsPat = null;
 
 function cabinetHTML(g, i) {
   const esc = (s) => String(s || "").replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
-  const note = `<div class="note"><span class="num">GAME ${String(i + 1).padStart(2, "0")}</span><h3>${esc(g.title)}</h3><p>${esc(g.blurb)}</p></div>`;
+  const soon = g.soon ? `<span class="soon" aria-hidden="true">COMING SOON<small>PLAY THE PREVIEW!</small></span>` : "";
+  const note = `<div class="note"><span class="num">GAME ${String(i + 1).padStart(2, "0")}</span><h3>${esc(g.title)}</h3><p>${esc(g.blurb)}${g.soon ? `<span class="soonnote">Coming soon! Still being built, but you can play it now.</span>` : ""}</p></div>`;
   if (g.cabinet) {
     const b = g.screenBox;
     const scr = g.screen && b ? `<span class="artscreen" style="left:${+b[0]}%;top:${+b[1]}%;width:${+b[2]}%;height:${+b[3]}%"><img src="${esc(g.screen)}" alt="" draggable="false" loading="lazy" onerror="this.parentNode.remove()"></span>` : "";
@@ -842,7 +850,7 @@ function cabinetHTML(g, i) {
     <span class="shadow"></span>
     <img class="cabimg" src="${esc(g.cabinet)}" alt="" draggable="false"
       onload="this.parentNode.style.setProperty('--ar', this.naturalWidth / this.naturalHeight)">
-    ${scr}
+    ${scr}${soon}
   </a>${note}`;
   }
   return `
@@ -859,9 +867,8 @@ function cabinetHTML(g, i) {
       <span class="attract" ${g.screen ? "hidden" : ""}><b>${esc(g.title)}</b><i>PRESS START</i></span>
     </span></span>
     <span class="panel"><i class="stick"></i><i class="btn"></i><i class="btn"></i></span>
-    <span class="coin"><s></s><small>1 SLICE</small></span>
-  </a>
-  <div class="note"><span class="num">GAME ${String(i + 1).padStart(2, "0")}</span><h3>${esc(g.title)}</h3><p>${esc(g.blurb)}</p></div>`;
+    <span class="coin"><s></s><small>1 SLICE</small></span>${soon}
+  </a>${note}`;
 }
 
 const io = new IntersectionObserver((entries) => {

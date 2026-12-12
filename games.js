@@ -59,6 +59,7 @@ window.MONSTER_PIZZA = {
   },
   rightCap: "",  // the "more games coming" end
 
+  // Any game can have  soon: true  to wear a COMING SOON sash while still being playable.
   games: [
     {
       id: "monster-ice",
@@ -214,6 +215,15 @@ window.MONSTER_PIZZA = {
       url: "games/neo-nyc/index.html",                // lives inside this repo (age gate inside)
       screen: "games/neo-nyc/screen.gif",             // no drawn cabinet yet: uses the built-in one
       color: "#ff3ad4",
+    },
+    {
+      id: "en-garde",
+      title: "En Garde!",
+      blurb: "Punch-Out, but fencing. Read the glint, parry, duck, then thrust while they're dizzy. Beat Baron Brie, Madame Flamingo, Count Kebab and Lord Ironpants.",
+      url: "games/en-garde/index.html",               // lives inside this repo
+      screen: "games/en-garde/screen.gif",            // no drawn cabinet yet: uses the built-in one
+      color: "#e8a920",
+      soon: true,                                     // COMING SOON sash on the cabinet, still fully playable
     },
   ],
 };

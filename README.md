@@ -25,6 +25,8 @@ no walls → the built-in doodle walls are used.
 3. Drop `marquee.png` and `screen.gif` into `games/<id>/`.
 4. `git add . && git commit -m "add <game>" && git push`
 
+Add `soon: true` to a game's block to hang a COMING SOON sash on its cabinet. It still plays.
+
 The hallway grows by one wall per game. Order in the list = order on the wall.
 Link straight to a game with `.../#<id>` (e.g. `#worst-commute`). `#arcade` skips the street.
 
