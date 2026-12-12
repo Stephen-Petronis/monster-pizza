@@ -185,12 +185,12 @@ window.MONSTER_PIZZA = {
       color: "#ff6b9a",
     },
     {
-      id: "birthday-blade",
-      title: "Birthday Blade",
-      blurb: "Draw a line and slash through the party crashers: cake goblins, space critters that shoot back, a giant birthday cake and the Mega Drone.",
-      url: "games/birthday-blade/index.html",         // lives inside this repo
-      screen: "games/birthday-blade/screen.gif",      // no drawn cabinet yet: uses the built-in one
-      color: "#ff5d8f",
+      id: "lone-blade",
+      title: "Lone Blade",
+      blurb: "Draw a line and the lone samurai dashes along it, cutting through robot ninjas, archer bots, oni and the Iron Shogun. They fight back.",
+      url: "games/lone-blade/index.html",             // lives inside this repo
+      screen: "games/lone-blade/screen.gif",          // no drawn cabinet yet: uses the built-in one
+      color: "#d64933",
     },
     {
       id: "stand-clear",
