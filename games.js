@@ -187,7 +187,7 @@ window.MONSTER_PIZZA = {
     {
       id: "lone-blade",
       title: "Lone Blade",
-      blurb: "Draw a line and the lone samurai dashes along it, cutting through robot ninjas, archer bots, oni and the Iron Shogun. They fight back.",
+      blurb: "Draw a line and the lone samurai cuts through robot ninjas, archer bots and oni. Endless mode: bigger and bigger waves, worldwide high scores.",
       url: "games/lone-blade/index.html",             // lives inside this repo
       screen: "games/lone-blade/screen.gif",          // no drawn cabinet yet: uses the built-in one
       color: "#d64933",
