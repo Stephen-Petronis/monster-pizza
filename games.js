@@ -187,7 +187,7 @@ window.MONSTER_PIZZA = {
     {
       id: "lone-blade",
       title: "Lone Blade",
-      blurb: "Draw a line and the lone samurai cuts through robot ninjas, archer bots and oni. War mode zooms out to hundreds of enemies; Endless has worldwide high scores.",
+      blurb: "Draw a line and the lone samurai cuts through robot ninjas, archer bots and oni. War mode zooms out to hundreds of enemies. Plus Unicorn Realm: rainbows vs goblins.",
       url: "games/lone-blade/index.html",             // lives inside this repo
       screen: "games/lone-blade/screen.gif",          // no drawn cabinet yet: uses the built-in one
       color: "#d64933",
