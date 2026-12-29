@@ -17,7 +17,11 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 
 #pads{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:0 14px 10px;pointer-events:none}
 #pads.swap{flex-direction:row-reverse}
-.pad{display:flex;gap:10px;width:46%;justify-content:space-between}
+#pads{align-items:center;padding-top:8px;background:#2a1533}
+#swap{flex:none;pointer-events:auto;width:calc(var(--k)*.64);height:calc(var(--k)*.64);border-radius:50%;background:#fff3dc;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.35);touch-action:none}
+#swap:active{transform:translateY(3px)}
+#swap svg{width:62%;height:62%;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pad{display:flex;gap:10px;width:45%;justify-content:space-between}
 .pad div{display:flex;gap:10px}
 .key{width:var(--k);height:var(--k);border-radius:26%;display:grid;place-items:center;pointer-events:auto;box-shadow:0 5px 0 rgba(0,0,0,.35)}
 .key svg{width:62%;height:62%;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -51,6 +55,7 @@ h1{margin:0;font-size:clamp(38px,11vmin,92px);line-height:.95;font-weight:800;co
       <span class="key" data-k="0r"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></div><div>
       <span class="key" data-k="0a"><svg viewBox="0 0 24 24"><path d="M20 4L9 15M5 13l6 6M8 16l-4 4"/></svg></span>
       <span class="key" data-k="0b"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg></span></div></div>
+    <button id="swap" aria-label="Swap sides"><svg viewBox="0 0 24 24"><path stroke="#1f8493" d="M3 8h17M15 3l5 5-5 5"/><path stroke="#d9900f" d="M21 17H4M9 12l-5 5 5 5"/></svg></button>
     <div class="pad pip"><div>
       <span class="key" data-k="1l"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
       <span class="key" data-k="1r"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></div><div>
@@ -68,7 +73,6 @@ h1{margin:0;font-size:clamp(38px,11vmin,92px);line-height:.95;font-weight:800;co
   <section class="card" id="pause" hidden><div><h2>Paused</h2>
     <button class="go" id="resume">Keep playing</button>
     <button class="alt" id="restart">Restart room</button>
-    <button class="alt" id="swap">Swap sides</button>
     <button class="alt" id="mute">Sound: on</button>
     <button class="alt" id="home">All rooms</button></div></section>
   <section class="card" id="won" hidden><div><h2 id="wonT"></h2><p id="wonP"></p>
@@ -84,7 +88,7 @@ const CFG={
   pip:{w:28,h:36,speed:230,jump:124,climb:240},
   dartSpeed:330, slimeSpeed:55, liftSpeed:170, doorSpeed:4, liftWait:1.7
 };
-const T=48,COLS=24,ROWS=14,VW=COLS*T,VH=ROWS*T,FLOOR=12*T;
+const T=48,COLS=24,ROWS=14,VW=COLS*T,VH=ROWS*T,FLOOR=12*T,VIEW=13*T; /* rows shown above the controls */
 const COL={p:'#ff5470',q:'#ff5470',a:'#2fe0c8',b:'#ffd93b',c:'#ffd93b'};
 
 /* ============ ROOMS (units are tiles; floor is row 12) ============
@@ -258,7 +262,7 @@ function step(dt){
   if(G.R.cp&&P.ground&&P.x>G.R.cp*T&&P.sx<G.R.cp*T){P.sx=G.R.cp*T+10;P.sy=FLOOR-P.h}
   /* dangers */
   for(const t of G.thorns)if(over(P,{x:t.x+8,y:t.y+6,w:t.w-16,h:t.h}))lose(P);
-  if(P.y>VH-40)  {P.safe=0;lose(P)}
+  if(P.y>FLOOR+24)  {P.safe=0;lose(P)}
   if(B.y>VH-B.h+10){B.safe=0;lose(B)}
   for(const s of G.spit){s.hit-=dt;s.puff-=dt;if(s.hp<=0)continue;s.t-=dt;if(s.t<=0&&!G.won){s.t=s.every;s.puff=.2;for(const y of s.shots)G.darts.push({x:s.x-26,y:s.y+y-4,w:26,h:8})}}
   G.darts=G.darts.filter(d=>{d.x-=CFG.dartSpeed*dt;
@@ -358,7 +362,7 @@ function draw(){
   g.fillStyle='rgba(226,58,95,.28)';for(let i=0;i<3;i++)g.fillRect(ex-46,ey-10-i*10,92,2);
   for(const[k,x,r,col]of[[G.atB,-26,11,'#2fb5c4'],[G.atP,26,7,'#ffc62e']]){g.fillStyle='#43254f';g.beginPath();g.arc(ex+x,ey-146,r+5,0,7);g.fill();g.fillStyle=k?col:'#7b5a86';g.beginPath();g.arc(ex+x,ey-146,r,0,7);g.fill();if(k){g.globalAlpha=.35;g.fillStyle=col;g.beginPath();g.arc(ex+x,ey-146,r+12,0,7);g.fill();g.globalAlpha=1}}
   /* water */
-  for(const[x,w]of G.R.pits||[]){for(const l of G.lifts)if(l.y<VH)lift(l);g.fillStyle='rgba(24,120,150,.88)';g.beginPath();g.moveTo(x*T,VH);for(let i=0;i<=w*T;i+=12)g.lineTo(x*T+i,VH-44+Math.sin(i*.05+t*2.500)*4);g.lineTo((x+w)*T,VH);g.fill();for(const p of G.R.pillars||[]){g.drawImage(back,p*T*back.width/VW,FLOOR*back.height/VH,T*back.width/VW,T*2*back.height/VH,p*T,FLOOR,T,T*2)}if(on('a'))for(const l of G.lifts)lift(l)}
+  for(const[x,w]of G.R.pits||[]){for(const l of G.lifts)if(l.y<VH)lift(l);g.fillStyle='rgba(24,120,150,.88)';g.beginPath();g.moveTo(x*T,VH);for(let i=0;i<=w*T;i+=12)g.lineTo(x*T+i,FLOOR+24+Math.sin(i*.05+t*2.500)*4);g.lineTo((x+w)*T,VH);g.fill();for(const p of G.R.pillars||[]){g.drawImage(back,p*T*back.width/VW,FLOOR*back.height/VH,T*back.width/VW,T*2*back.height/VH,p*T,FLOOR,T,T*2)}if(on('a'))for(const l of G.lifts)lift(l)}
   if(!G.R.pits)for(const l of G.lifts){g.strokeStyle='#7d4a35';g.lineWidth=4;g.beginPath();g.moveTo(l.x+8,T);g.lineTo(l.x+8,l.y);g.moveTo(l.x+l.w-8,T);g.lineTo(l.x+l.w-8,l.y);g.stroke();lift(l)}
   /* plates */
   for(const p of G.plates){const d=p.d?9:0;g.fillStyle='#35193f';rr(g,p.x+4,FLOOR-3,p.w-8,8,3);g.fillStyle=COL[p.id];rr(g,p.x+8,FLOOR-13+d,p.w-16,13-d,[6,6,0,0]);
@@ -399,8 +403,8 @@ function layout(){
   const w=innerWidth,h=innerHeight,up=h>w,W=up?h:w,H=up?w:h,st=$('stage');
   st.style.width=W+'px';st.style.height=H+'px';st.style.transform=up?`translate(${w}px,0) rotate(90deg)`:'';
   const k=Math.max(50,Math.min(92,W*.078));st.style.setProperty('--k',k+'px');
-  scale=mode==='title'?Math.max(W/VW,H/VH):Math.min(W/VW,(H-k-16)/FLOOR);
-  cv.width=VW*scale*DPR;cv.height=VH*scale*DPR;cv.style.width=VW*scale+'px';cv.style.height=VH*scale+'px';
+  scale=mode==='title'?Math.max(W/VW,H/VH):Math.min(W/VW,(H-k-22)/VIEW);
+  cv.width=VW*scale*DPR;const vh=mode==='title'?VH:VIEW;cv.height=vh*scale*DPR;cv.style.width=VW*scale+'px';cv.style.height=vh*scale+'px';
   cv.style.left=(mode==='title'?W-VW*scale:(W-VW*scale)/2)+'px';cv.style.top=(mode==='title'?H-VH*scale:0)+'px';
   if(G)paintRoom();
 }
@@ -411,7 +415,7 @@ const keys=[...document.querySelectorAll('.key')],touchHeld=new Set(),kb=new Set
 function set(held){for(const e of keys){const k=e.dataset.k,v=held.has(k),I=IN[k[0]];if(v&&!I[k[1]])PRESS[k[0]][k[1]]=1;I[k[1]]=v;e.classList.toggle('on',v)}}
 const sync=()=>set(new Set([...touchHeld,...kb,...pad]));
 function find(x,y){let best=null,bd=1e9;for(const e of keys){const r=e.getBoundingClientRect(),d=Math.hypot(x-(r.left+r.width/2),y-(r.top+r.height/2));if(d<r.width*.85&&d<bd){bd=d;best=e.dataset.k}}return best}
-function touches(e){if(mode!=='play')return;if(!(e.target.closest&&e.target.closest('button')))e.preventDefault();touchHeld.clear();for(const t of e.touches){const k=find(t.clientX,t.clientY);if(k)touchHeld.add(k)}sync()}
+function touches(e){if(mode!=='play')return;if(!(e.target.closest&&e.target.closest('button')))e.preventDefault();touchHeld.clear();for(const t of e.touches){if(t.target.closest&&t.target.closest('button'))continue;const k=find(t.clientX,t.clientY);if(k)touchHeld.add(k)}sync()}
 for(const n of['touchstart','touchmove','touchend','touchcancel'])document.addEventListener(n,touches,{passive:false});
 let mouse=0;const mm=e=>{if(e.pointerType!=='mouse'||mode!=='play')return;if(e.type==='pointerdown')mouse=1;if(e.type==='pointerup')mouse=0;touchHeld.clear();if(mouse){const k=find(e.clientX,e.clientY);if(k)touchHeld.add(k)}sync()};
 for(const n of['pointerdown','pointermove','pointerup'])addEventListener(n,mm);
@@ -435,7 +439,9 @@ $('rooms').onclick=e=>{const b=e.target.closest('button');if(b)play(+b.dataset.r
 $('play').onclick=()=>{const n=ROOMS.findIndex((r,i)=>save.stars[i]==null);play(n<0?0:n)};
 $('menuBtn').onclick=pause;$('resume').onclick=()=>show('play');$('restart').onclick=$('again').onclick=()=>play(room);$('home').onclick=()=>show('title');
 $('next').onclick=()=>room===ROOMS.length-1?show('title'):play(room+1);
-const swap=()=>$('pads').classList.toggle('swap',!!save.swap);$('swap').onclick=()=>{save.swap=!save.swap;store.set(save);swap()};
+const swap=()=>$('pads').classList.toggle('swap',!!save.swap);const flip=()=>{save.swap=!save.swap;store.set(save);swap();clearIn()};
+/* fires on touch-down so it works while the other player is still holding a button */
+$('swap').onpointerdown=e=>{e.preventDefault();flip()};$('swap').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
 const mt=()=>$('mute').textContent='Sound: '+(muted?'off':'on');$('mute').onclick=()=>{muted=save.muted=!muted;store.set(save);mt()};
 swap();mt();
 
