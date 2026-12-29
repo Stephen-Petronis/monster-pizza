@@ -225,5 +225,14 @@ window.MONSTER_PIZZA = {
       color: "#e8a920",
       soon: true,                                     // COMING SOON sash on the cabinet, still fully playable
     },
+    {
+      id: "bram-and-pip",
+      title: "Bram and Pip",
+      blurb: "Two players, one iPad. Big Bram is the ladder, the weight, the sword and the shield. Little Pip climbs, squeezes and pulls the levers. 8 puzzle rooms.",
+      url: "games/bram-and-pip/index.html",           // lives inside this repo
+      screen: "games/bram-and-pip/screen.gif",        // no drawn cabinet yet: uses the built-in one
+      color: "#1f8493",
+      soon: true,                                     // COMING SOON sash on the cabinet, still fully playable
+    },
   ],
 };
