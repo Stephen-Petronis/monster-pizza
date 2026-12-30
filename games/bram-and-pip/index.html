@@ -562,11 +562,12 @@ function drawPip(c,b,t,o={}){
 /* ============ sprite sheets: 8 rows of frames each. Swap the PNG to change a character. ============
    cell: frame size in px   ax,ay: where the feet are in a frame   k: game units per px   rows: [row, frames, frames per second] */
 const SHEETS={
-  bram:{src:'bram.png',cell:384,ax:160,ay:360,k:.4,rows:{idle:[0,8,6],walk:[1,8,12],swing:[2,6,0],guard:[3,4,5],guardwalk:[4,8,9],push:[5,8,8],dizzy:[6,4,9],cheer:[7,6,9]}},
+  bram:{src:'bram.png',cell:176,ax:84,ay:158,k:.77,rows:{idle:[0,8,6],walk:[1,8,12],swing:[2,6,0],guard:[3,4,5],guardwalk:[4,8,9],push:[5,8,8],dizzy:[6,4,9],cheer:[7,6,9]}},
   pip:{src:'pip.png',cell:160,ax:80,ay:150,k:.4,rows:{idle:[0,8,6],run:[1,8,15],jump:[2,4,0],fall:[3,4,0],climb:[4,6,12],pull:[5,4,0],oops:[6,4,0],cheer:[7,6,9]}}};
-for(const q of Object.values(SHEETS)){q.img=new Image();q.img.onload=()=>q.ok=1;q.img.src=q.src}
+for(const q of Object.values(SHEETS)){q.img=new Image();q.img.onload=()=>{ /* double it with hard edges so the pixels stay crisp on an iPad */
+  const c=document.createElement('canvas');c.width=q.img.width*2;c.height=q.img.height*2;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(q.img,0,0,c.width,c.height);q.big=c;q.ok=1};q.img.src=q.src}
 function sprite(c,who,pose,f,x,y,face,k=1,crisp){const q=SHEETS[who],[row,n]=q.rows[pose],C=q.cell,u=q.k*k;f=Math.min(n-1,Math.max(0,Math.floor(f)));
-  c.save();c.translate(x,y);c.scale(face||1,1);c.imageSmoothingEnabled=!crisp;c.imageSmoothingQuality='high';c.drawImage(q.img,f*C,row*C,C,C,-q.ax*u,-q.ay*u,C*u,C*u);c.restore()}
+  c.save();c.translate(x,y);c.scale(face||1,1);c.imageSmoothingEnabled=!crisp;c.imageSmoothingQuality='high';c.drawImage(q.big,f*C*2,row*C*2,C*2,C*2,-q.ax*u,-q.ay*u,C*u,C*u);c.restore()}
 const loop=(who,pose,t)=>{const[,n,fps]=SHEETS[who].rows[pose];return Math.floor(t*fps)%n};
 function showBram(b,t){if(!SHEETS.bram.ok)return drawBram(g,{x:b.x,y:b.y+b.off},t,{walk:b.walk,face:b.face,swing:b.swing,shield:b.shield});
   const go=Math.abs(b.vx)>5&&b.ground;let p='idle',f;
@@ -578,7 +579,7 @@ function showPip(b,t){if(!SHEETS.pip.ok)return drawPip(g,{x:b.x,y:b.y+b.off},t,{
   if(G.won&&b.ground)p='cheer';else if(b.pull>0){p='pull';f=(1-b.pull/.45)*4}else if(b.climb)p='climb';
   else if(!b.ground){if(b.vy<0){p='jump';f=b.vy<-420?1:b.vy<-160?2:3}else{p='fall';f=b.vy<330?0:1}}
   else if(b.vx)p='run';else if(b.land>0){p='fall';f=b.land>.08?2:3}
-  sprite(g,'pip',p,f??loop('pip',p,t),mid(b),b.y+b.h+b.off+(p==='jump'||p==='fall'&&f<2?10:p==='climb'?5:0),b.face)}
+  sprite(g,'pip',p,f??loop('pip',p,t),mid(b),b.y+b.h+b.off+(p==='jump'||p==='fall'&&f<2?10:p==='climb'?5:b.ride===G.big?5:0),b.face)}
 function star(c,x,y,r){c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.5:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fill()}
 function draw(){
   const t=G.t,B=G.big,P=G.pip,LW=COLS*T,LH=(ROWS-1)*T,vw=VW/cam.z,vh=VIEW/cam.z,big=LW>VW||LH>VIEW;
@@ -643,7 +644,7 @@ function drawTitle(){
   g.drawImage(titleSky,0,0);
   g.fillStyle='rgba(255,220,180,.5)';g.fillRect(0,0,VW*.54,VH);const f=g.createLinearGradient(VW*.54,0,VW*.68,0);f.addColorStop(0,'rgba(255,220,180,.5)');f.addColorStop(1,'rgba(255,220,180,0)');g.fillStyle=f;g.fillRect(VW*.54,0,VW*.14,VH);
   g.fillStyle='#43254f';g.beginPath();g.ellipse(890,VH+30,420,130,0,0,7);g.fill();g.fillStyle='#93cf45';g.beginPath();g.ellipse(890,VH-88,330,26,0,0,7);g.fill();g.fillStyle='#5f9e2f';g.beginPath();g.ellipse(890,VH-72,350,24,0,0,7);g.fill();
-  g.save();g.translate(890,VH-88);if(SHEETS.bram.ok&&SHEETS.pip.ok){sprite(g,'bram','idle',loop('bram','idle',time),0,0,1,4.1,1);sprite(g,'pip','idle',loop('pip','idle',time+.4),0,-91*4.1,1,4.1,1)}else{g.scale(4.100,4.100);drawBram(g,{x:-32,y:-92},time,{walk:0,face:1});drawPip(g,{x:-12,y:-128},time,{face:1})}g.restore();
+  g.save();g.translate(890,VH-88);if(SHEETS.bram.ok&&SHEETS.pip.ok){sprite(g,'bram','idle',loop('bram','idle',time),0,0,1,4.1,1);sprite(g,'pip','idle',loop('pip','idle',time+.4),0,-86*4.1,1,4.1,1)}else{g.scale(4.100,4.100);drawBram(g,{x:-32,y:-92},time,{walk:0,face:1});drawPip(g,{x:-12,y:-128},time,{face:1})}g.restore();
 }
 
 /* ============ layout: always sideways, even when the device is upright ============ */
