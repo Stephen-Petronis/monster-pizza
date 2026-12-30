@@ -228,7 +228,7 @@ window.MONSTER_PIZZA = {
     {
       id: "bram-and-pip",
       title: "Bram and Pip",
-      blurb: "Two players, one iPad. Big Bram is the ladder, the weight, the sword and the shield. Little Pip climbs, squeezes and pulls the levers. 20 levels from the woods to Lord Grumble's throne.",
+      blurb: "Two players, one iPad. Big Bram is the ladder, the weight, the sword and the shield. Little Pip climbs, squeezes and pulls the levers. 26 levels from the woods to Lord Grumble's throne.",
       url: "games/bram-and-pip/index.html",           // lives inside this repo
       screen: "games/bram-and-pip/screen.gif",        // no drawn cabinet yet: uses the built-in one
       color: "#1f8493",
