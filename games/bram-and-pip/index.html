@@ -562,7 +562,7 @@ function drawPip(c,b,t,o={}){
 /* ============ sprite sheets: 8 rows of frames each. Swap the PNG to change a character. ============
    cell: frame size in px   ax,ay: where the feet are in a frame   k: game units per px   rows: [row, frames, frames per second] */
 const SHEETS={
-  bram:{src:'bram.png',cell:176,ax:84,ay:158,k:.77,rows:{idle:[0,8,6],walk:[1,8,12],swing:[2,6,0],guard:[3,4,5],guardwalk:[4,8,9],push:[5,8,8],dizzy:[6,4,9],cheer:[7,6,9]}},
+  bram:{src:'bram.png',cell:176,ax:84,ay:158,k:.77,rows:{idle:[0,8,6],walk:[1,8,15],swing:[2,6,0],guard:[3,1,0],guardwalk:[4,8,11],push:[5,8,11],dizzy:[6,4,9],cheer:[7,6,9]}},
   pip:{src:'pip.png',cell:160,ax:80,ay:150,k:.4,rows:{idle:[0,8,6],run:[1,8,15],jump:[2,4,0],fall:[3,4,0],climb:[4,6,12],pull:[5,4,0],oops:[6,4,0],cheer:[7,6,9]}}};
 for(const q of Object.values(SHEETS)){q.img=new Image();q.img.onload=()=>{ /* double it with hard edges so the pixels stay crisp on an iPad */
   const c=document.createElement('canvas');c.width=q.img.width*2;c.height=q.img.height*2;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(q.img,0,0,c.width,c.height);q.big=c;q.ok=1};q.img.src=q.src}
