@@ -194,6 +194,11 @@ button:focus-visible,a:focus-visible{outline:3px dashed var(--cheese);outline-of
 #player .bar strong{font-family:var(--f-display);font-weight:400;font-size:24px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #player .bar a{color:var(--paper);font-weight:700}
 #frame{flex:1;width:100%;border:0;background:#000}
+/* phones: a game with its own way back can ask for the whole screen (message "mp-nobar") */
+@media (max-height:500px),(max-width:500px){
+  #player.nobar{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
+  #player.nobar .bar{display:none}
+}
 
 /* ---------- contact ---------- */
 .contact-pill{font-family:var(--f-body);font-weight:700;font-size:21px;line-height:1;color:var(--ink);background:var(--paper);border:3px solid var(--ink);
@@ -1029,7 +1034,7 @@ track.addEventListener("click", (e) => {
   if (!CAN_EMBED || !g || !g.url) { if (g) logEvent("new-tab/" + g.id, "Opened in its own tab: " + g.title); return; } // falls through to a normal new-tab link
   e.preventDefault();
   $("playerTitle").textContent = g.title; $("playerOpen").href = g.url;
-  frameEl.src = g.url; player.hidden = false; $("closePlayer").focus();
+  player.classList.remove("nobar"); frameEl.src = g.url; player.hidden = false; $("closePlayer").focus();
   playing = { id: g.id, title: g.title, start: Date.now(), away: 0, hiddenAt: 0 };
 });
 let playing = null;
@@ -1058,9 +1063,11 @@ $("playerShare").addEventListener("click", async () => {
   catch (e) { btn.textContent = url; }
   setTimeout(() => { btn.textContent = "Share"; }, 2200);
 });
-function closePlayer() { endPlay(); player.hidden = true; frameEl.src = "about:blank"; hall.focus({ preventScroll: true }); }
+function closePlayer() { endPlay(); player.hidden = true; player.classList.remove("nobar"); frameEl.src = "about:blank"; hall.focus({ preventScroll: true }); }
 // a game can ask to go back to the arcade (e.g. NEO NYC's age gate "NO")
 addEventListener("message", e => { if (e.data === "mp-back" && !player.hidden) closePlayer(); });
+// a game with its own "back to the arcade" button can hide the bar on phones
+addEventListener("message", e => { if (e.data === "mp-nobar" && e.source === frameEl.contentWindow) player.classList.add("nobar"); });
 // Two taps to leave a game, so a stray tap while scrolling inside the game doesn't kick you out.
 let leaveArmed = null;
 $("closePlayer").addEventListener("click", () => {

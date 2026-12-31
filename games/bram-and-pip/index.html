@@ -23,6 +23,10 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #swap svg{width:62%;height:62%;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .pad{display:flex;gap:10px;width:45%;justify-content:space-between}
 .pad div{display:flex;gap:10px}
+/* short wide screens: controls go beside the picture instead of under it */
+#pads.side{top:0;padding:0 8px;background:none}
+#pads.side .pad{width:auto;flex-direction:column-reverse;gap:8px;justify-content:center}#pads.side .pad div{gap:6px}
+#pads.side #swap{position:absolute;top:8px;left:calc(var(--k) + 11px);transform:translateX(-50%);width:42px;height:42px}
 .key{width:var(--k);height:var(--k);border-radius:26%;display:grid;place-items:center;pointer-events:auto;box-shadow:0 5px 0 rgba(0,0,0,.35)}
 .key svg{width:62%;height:62%;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .key.on{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.35);filter:brightness(1.25)}
@@ -51,6 +55,7 @@ h1{margin:0;font-size:clamp(38px,11vmin,92px);line-height:.95;font-weight:800;co
 .card h2{margin:0;font-size:32px;line-height:1.05;font-weight:800}
 .card p{margin:0}
 .card .go{align-self:stretch}
+.short .card>div{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:14px 20px;min-width:min(440px,90%)}.short .card h2,.short .card p{grid-column:1/-1}.short .card h2{font-size:24px}.short #hint{top:44px;font-size:15px;padding:6px 14px 4px}
 .alt{background:#f3d9b4;border-radius:14px;min-height:44px;padding:9px 16px 6px}
 </style></head><body>
 <div id="stage">
@@ -73,14 +78,15 @@ h1{margin:0;font-size:clamp(38px,11vmin,92px);line-height:.95;font-weight:800;co
   <section id="title">
     <h1>Bram and Pip</h1>
     <p>Lord Grumble stole the stars and locked himself in his castle. <b>Bram</b> is the ladder, the weight, the sword and the shield. <b>Pip</b> climbs, squeezes and pulls the levers. Go get them back.</p>
-    <div class="row"><button class="go" id="play">Play</button><button class="alt" id="levels">Levels</button></div>
+    <div class="row"><button class="go" id="play">Play</button><button class="alt" id="levels">Levels</button><button class="alt leave" hidden>Arcade</button></div>
   </section>
   <section id="map" hidden><h2>Pick a level</h2><div id="rooms"></div><button class="go" id="mapBack">Back</button></section>
   <section class="card" id="pause" hidden><div><h2>Paused</h2>
     <button class="go" id="resume">Keep playing</button>
     <button class="alt" id="restart">Restart level</button>
     <button class="alt" id="mute">Sound: on</button>
-    <button class="alt" id="home">All levels</button></div></section>
+    <button class="alt" id="home">All levels</button>
+    <button class="alt leave" hidden>Back to the arcade</button></div></section>
   <section class="card" id="won" hidden><div><h2 id="wonT"></h2><p id="wonP"></p>
     <button class="go" id="next">Next level</button>
     <button class="alt" id="again">Play it again</button></div></section>
@@ -770,13 +776,18 @@ const DPR=Math.min(2,devicePixelRatio||1);
 function layout(){
   const w=innerWidth,h=innerHeight,up=h>w,W=up?h:w,H=up?w:h,st=$('stage');
   st.style.width=W+'px';st.style.height=H+'px';st.style.transform=up?`translate(${w}px,0) rotate(90deg)`:'';
-  const k=Math.max(50,Math.min(92,W*.078));st.style.setProperty('--k',k+'px');
-  scale=(mode==='title'||mode==='map')?Math.max(W/VW,H/VH):Math.min(W/VW,(H-k-22)/VIEW);
-  cv.width=VW*scale*DPR;const vh=(mode==='title'||mode==='map')?VH:VIEW;cv.height=vh*scale*DPR;cv.style.width=VW*scale+'px';cv.style.height=vh*scale+'px';
-  cv.style.left=((mode==='title'||mode==='map')?W-VW*scale:(W-VW*scale)/2)+'px';cv.style.top=((mode==='title'||mode==='map')?H-VH*scale:0)+'px';
+  const menu=mode==='title'||mode==='map';
+  /* controls under the picture, or beside it: whichever leaves the bigger picture */
+  let k=Math.max(50,Math.min(92,W*.078));const under=Math.min(W/VW,(H-k-22)/VIEW),beside=Math.min((W-232)/VW,H/VIEW),side=H<460&&beside>under*1.04;
+  if(side)k=Math.max(46,Math.min(66,((W-VW*beside)/2-24)/2));
+  st.classList.toggle('short',H<460);$('pads').classList.toggle('side',side);st.style.setProperty('--k',k+'px');
+  scale=menu?Math.max(W/VW,H/VH):side?beside:under;
+  const vh=menu?VH:VIEW;cv.width=VW*scale*DPR;cv.height=vh*scale*DPR;cv.style.width=VW*scale+'px';cv.style.height=vh*scale+'px';
+  cv.style.left=(menu?W-VW*scale:(W-VW*scale)/2)+'px';cv.style.top=(menu?H-VH*scale:side?(H-vh*scale)/2:0)+'px';
   if(G)paintRoom();
 }
-addEventListener('resize',layout);
+let seen='';const refit=()=>{const q=innerWidth+'x'+innerHeight;if(q!==seen){seen=q;layout()}};
+addEventListener('resize',refit);addEventListener('orientationchange',()=>{for(const t of[120,450,900])setTimeout(refit,t)});setInterval(refit,700);
 
 /* ============ input ============ */
 const keys=[...document.querySelectorAll('.key')],touchHeld=new Set(),kb=new Set(),pad=new Set();
@@ -814,6 +825,14 @@ const swap=()=>$('pads').classList.toggle('swap',!!save.swap);const flip=()=>{sa
 $('swap').onpointerdown=e=>{e.preventDefault();flip()};$('swap').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
 const mt=()=>$('mute').textContent='Sound: '+(muted?'off':'on');$('mute').onclick=()=>{muted=save.muted=!muted;store.set(save);mt()};
 swap();mt();
+
+/* inside the arcade: a way back, since the arcade hides its bar on phones */
+let inArcade=false;try{inArcade=parent!==window&&!!parent.document.getElementById('closePlayer')}catch(e){}
+for(const b of document.querySelectorAll('.leave')){b.hidden=!inArcade;b.onclick=()=>parent.postMessage('mp-back',location.origin)}
+if(inArcade)parent.postMessage('mp-nobar',location.origin);
+/* phones that allow it get true full screen on the first tap of Play or a level */
+const roomy=()=>{if(Math.min(innerWidth,innerHeight)<460&&!document.fullscreenElement)try{const q=document.documentElement.requestFullscreen?.();q&&q.catch(()=>{})}catch(e){}};
+$('play').addEventListener('click',roomy);$('rooms').addEventListener('click',roomy);
 
 let last=0,acc=0;
 function frame(ts){requestAnimationFrame(frame);const d=Math.min(.1,(ts-last)/1000||0);last=ts;time+=d;
