@@ -234,5 +234,14 @@ window.MONSTER_PIZZA = {
       color: "#1f8493",
       soon: true,                                     // COMING SOON sash on the cabinet, still fully playable
     },
+    {
+      id: "pepperoni-pictures",
+      title: "Pepperoni Pictures",
+      blurb: "Make your own cartoons! Pick a star, pick a villain, and help them escape. Two stories teach you how, then the ending is all yours. Starring Princess Pip and Bram.",
+      url: "games/pepperoni-pictures/index.html",     // lives inside this repo
+      screen: "games/pepperoni-pictures/screen.gif",  // no drawn cabinet yet: uses the built-in one
+      color: "#e3371e",
+      soon: true,                                     // COMING SOON sash on the cabinet, still fully playable
+    },
   ],
 };
