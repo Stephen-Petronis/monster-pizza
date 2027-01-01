@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pepperoni Pictures</title>
-<meta name="claude:search" content="A cartoon animation studio for kids. Two mad lib stories teach it, an escape and an upside down prank day: pick the star, the place and the troublemaker, then make your own ending. Or build scenes on a storyboard: frame the shot, drop characters and props on the timeline, and chain canned moves that time themselves. Camera shots, faces, talking, parallax scenery, and saving as a video. Yellow and tomato, like 90s console cartoon makers.">
+<meta name="claude:search" content="A cartoon animation studio for kids. Two mad lib stories teach it, an escape and an upside down prank day: pick the star, the place, the troublemaker and how it ends, one tap at a time. Or build scenes on a storyboard: frame the shot, drop characters and props on the timeline, and chain canned moves that time themselves. Camera shots, faces, talking, parallax scenery, and saving as a video. Yellow and tomato, like 90s console cartoon makers.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap">
 <style>
@@ -186,7 +186,7 @@ body[data-lesson] #quit{display:inline-flex}body[data-lesson] #play:not(.go){vis
 #lib{display:flex;gap:14px;align-items:center;width:100%;max-width:520px}#lib canvas{width:112px;height:112px;flex:none}#lib p{margin:0;font-size:20px;line-height:1.5}#lib b{background:#fff;border:3px solid var(--ink);border-radius:10px;padding:0 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}#lib .gap{background:var(--crust);padding:0 22px}
 body[data-lesson] .tile.wide{width:calc((100% - 10px)/2);max-width:190px}body[data-lesson] .tile.wide canvas{aspect-ratio:16/9}.big.line{background:#fff;justify-content:flex-start;white-space:normal;text-align:left}
 body[data-lesson] #bar:not(:has(.go)),body[data-lesson] #clock{display:none}body[data-lesson] #bar{justify-content:center}body[data-lesson] #play.go{width:180px;height:60px}
-@media (min-width:700px) and (orientation:landscape) and (min-height:500px){body[data-lesson] #app{grid-template-rows:minmax(0,1fr) auto 90px}body[data-lesson] #app #navs,body[data-lesson] #app #where{display:none}body[data-lesson] #app #map{display:grid}body[data-lesson] #quit{order:5;margin-top:auto}body[data-lesson] #app #snd{margin-top:0!important}
+@media (min-width:700px) and (orientation:landscape) and (min-height:500px){body[data-lesson] #app{grid-template-rows:minmax(0,1fr) auto auto}body[data-lesson] #tl{min-height:90px}body[data-lesson] #app #navs,body[data-lesson] #app #where{display:none}body[data-lesson] #app #map{display:grid}body[data-lesson] #quit{order:5;margin-top:auto}body[data-lesson] #app #snd{margin-top:0!important}
  #map div{min-height:58px;border-radius:14px;background:#4b3562;color:#d9cfe6;font-weight:900;font-size:14px;line-height:1.1;text-align:center;display:grid;place-content:center;justify-items:center;gap:2px;padding:4px}#map svg{width:20px;height:20px}#map .past{background:var(--cheese);color:var(--ink)}#map .now{background:var(--tomato);color:#fff}}
 body[data-lesson] #tiles{flex-wrap:wrap;align-content:flex-start}body[data-lesson] .tile{width:calc((100% - 20px)/3);max-width:150px}body[data-lesson] .tile canvas{width:100%;height:auto;aspect-ratio:5/4}
 body[data-lesson] #ptitle{font-size:24px;padding:4px 0}
@@ -275,6 +275,7 @@ const MOVES={
   walk:{name:'Walk',go:1,col:'#9be07f'}, run:{name:'Run',go:1,col:'#5fd0a0'}, jump:{name:'Jump',go:1,col:'#ffd84d'},
   fly:{name:'Fly',go:1,col:'#8fd3ff'}, poof:{name:'Poof',go:1,col:'#d9b8ff'}, grow:{name:'Grow',go:1,col:'#ffb3d1'}, spin:{name:'Spin',go:1,col:'#7fe0d8'},
   talk:{name:'Talk',col:'#ffffff'}, wave:{name:'Wave',len:1.6,col:'#ffcf9e'}, dance:{name:'Dance',len:2,col:'#ff9fb0'},
+  laugh:{name:'Laugh',len:2,col:'#ffe58a'}, cry:{name:'Cry',len:2,col:'#a9d8f5'}, five:{name:'High five',len:1.3,col:'#ffc2e0'},
   slip:{name:'Slip',len:2.3,col:'#f7a04b'}, stand:{name:'Stand',len:1.5,col:'#e6dff0'}, hide:{name:'Hide',len:1,col:'#c3bccf'}
 };
 const FACES={
@@ -319,6 +320,12 @@ function pose(act,t,dur,speed){
     breathe();q.aR=.9+.4*s(t*4.1);q.eR=1+.5*s(t*5.3);q.aL=-.4-.2*s(t*3);q.head=.07*s(t*5);q.open=Math.abs(s(t*11)*.7+s(t*17.3)*.4);
   }else if(act==='wave'){
     breathe();const m=ease(clamp(Math.min(t,dur-t)/.25,0,1));q.aR=.3+2.1*m;q.eR=.3+m*(.3+.65*s(t*13));q.head=.08*m;
+  }else if(act==='laugh'){
+    const b=s(t*9);q.lean=-.12;q.head=-.12+.05*b;q.hy=-3*Math.abs(b);q.sy=1-.02*Math.abs(b);q.sx=2-q.sy;q.aL=-.7;q.eL=1.9;q.aR=.7;q.eR=-1.9;q.open=.5+.5*Math.abs(b);
+  }else if(act==='cry'){
+    q.lean=.1;q.head=.16+.04*s(t*4);q.hy=2*s(t*4);q.aL=-.5;q.eL=3;q.aR=.5;q.eR=2.500;q.open=.35+.3*Math.abs(s(t*4));
+  }else if(act==='five'){
+    const u=clamp(t/.5,0,1),d=clamp((t-.65)/.45,0,1),m=ease(u)*(1-ease(d));q.front=1;q.y=-46*s(clamp((t-.2)/.6,0,1)*PI);q.air=t>.25&&t<.75?1:0;q.aR=.3+1.900*m;q.eR=.1;q.aL=-.3-.8*m;q.lean=.1*m;q.lL=-.3*m;q.kL=.5*m;
   }else if(act==='dance'){
     const f=t*2*PI,b=Math.abs(s(f*1));q.lean=.16*s(f);q.head=-.22*s(f);q.y=-12*b;q.air=b>.4?1:0;
     q.aL=-1.5-1.1*s(f);q.aR=1.5-1.1*s(f);q.eL=-.9;q.eR=.9;q.lR=Math.max(0,s(f))*.9;q.kR=Math.max(0,s(f))*.5;q.lL=-Math.max(0,-s(f))*.9;q.kL=-Math.max(0,-s(f))*.5;
@@ -361,7 +368,7 @@ function drawChar(c,C,q,face,t,talk){
   const al=C.wear==='pip'?38:56,arm=(x,a,k)=>{const e=limb(c,a,k,al,x,-L-C.bh*.72,C.wear==='bram'?17:11,C.limb),h=C.wear==='bram'?13:C.wear==='pip'?9:10.500;shaded(c,ell(e[0],e[1],h,h),C.glove,3,-3);return e};
   let hand;
   c.save();torso();
-  if(C.wear==='bram'){q={...q,aL:-q.aR,eL:-q.eR,aR:clamp(-q.aL,-.4,.9),eR:.5};   // shield arm stays low, sword arm does the acting
+  if(C.wear==='bram'){if(!q.front)q={...q,aL:-q.aR,eL:-q.eR,aR:clamp(-q.aL,-.4,.9),eR:.5};   // shield arm stays low, sword arm does the acting
     c.save();c.translate(-C.bw*.42,-L-C.bh*.45);c.rotate(-.75);shaded(c,poly([[-9,-64],[0,-82],[9,-64],[9,10],[-9,10]],3),'#dfe6ee',4,-2);shaded(c,box(-19,8,38,9,4),'#f3b53f',2,-2);c.restore()}
   if(C.cape){const w=Math.sin(t*3.1)*5+q.lean*-40,b=C.bw/2+(C.wear==='pip'?12:0),T=-L-C.bh,k=new Path2D();k.moveTo(b*.5,T+4);k.quadraticCurveTo(-b*.9,T,-b*1.15,T+C.bh*.5);k.quadraticCurveTo(-b*1.5-w*.4,-L,-b*1.65-w,-L+12);k.quadraticCurveTo(-b*1.1-w*.5,-L+6,-b*.5,-L+14);k.lineTo(b*.4,-L-6);k.closePath();shaded(c,k,C.cape,7,-4)}
   if(C.tail){const w=Math.sin(t*6)*.18;c.save();c.translate(-C.bw*.4,-L-8);c.rotate(-.5+w);
@@ -571,7 +578,7 @@ function at(A,t){
   if(a==='jump'){const n=Math.max(1,Math.round(g.len/CONFIG.hopTime)),i=Math.floor(p*n);e=(i+clamp((p*n-i-.2)/.6,0,1))/n}
   else if(a==='fly')e=ease(p);else if(a==='poof')e=p<.5?0:1;
   else if(a==='grow'){const i=Math.min(2,Math.floor(p*3));e=(i+ease(clamp((p*3-i)*1.6,0,1)))/3}
-  return{x:lerp(g.from.x,g.to.x,e),y:lerp(g.from.y,g.to.y,e),s:lerp(g.from.s,g.to.s,e),r:lerp(g.from.r,g.to.r,e),dir:g.dir,act:a,face:g.b.f,lt,len:g.len,g,hi:g.b.hi,
+  return{x:lerp(g.from.x,g.to.x,e),y:lerp(g.from.y,g.to.y,e),s:lerp(g.from.s,g.to.s,e),r:lerp(g.from.r,g.to.r,e),dir:g.dir,act:a,face:a==='laugh'?'laugh':a==='cry'?'sad':g.b.f,lt,len:g.len,g,hi:g.b.hi,
     speed:Math.hypot(g.to.x-g.from.x,g.to.y-g.from.y)/g.len/Math.max(.3,g.to.s)};
 }
 
@@ -581,7 +588,7 @@ const shot=(z=1,x=W/2,y=H/2,dur=3)=>({id:uid(),...fit({z,x,y}),dur});
 // a close shot can follow somebody: it re-aims at them every frame
 function aimed(b,t){const A=b.on&&Z.actors.find(a=>a.id===b.on);if(!A)return b;const st=at(A,t);return st.act==='off'?b:frameOn(st,DEF[A.ch],b.z)}
 function lens(t){let T=0;const L=Z.cam;for(let i=0;i<L.length;i++){const b=L[i];if(t<T+b.dur||i===L.length-1){const p=L[i-1]&&aimed(L[i-1],t),q=aimed(b,t),k=b.glide&&p?ease(clamp((t-T)/Math.min(b.dur,CONFIG.glide),0,1)):1;return k<1?{z:lerp(p.z,q.z,k),x:lerp(p.x,q.x,k),y:lerp(p.y,q.y,k)}:q}T+=b.dur}return{z:1,x:W/2,y:H/2}}
-const frameOn=(st,C,z)=>{const p=turned(st,C,{x:st.x+st.dir*14*st.s,y:st.y-tall(C)*st.s*(z>2?.68:.55)},1);return fit({z,...p})};
+const frameOn=(st,C,z)=>{const p=turned(st,C,{x:st.x+st.dir*14*st.s,y:st.y-tall(C)*st.s*(z>2?C.prop?.8:.88:z>1.1&&st.s>1.3?.72:.55)},1);return fit({z,...p})};
 // turns a point around somebody's middle: 1 follows their tilt, -1 undoes it
 function turned(o,C,p,way){const a=(o.r||0)*PI/180*way,my=o.y-tall(C)/2*o.s,dx=p.x-o.x,dy=p.y-my;return a?{x:o.x+dx*Math.cos(a)-dy*Math.sin(a),y:my+dx*Math.sin(a)+dy*Math.cos(a)}:{x:p.x,y:p.y}}
 // puts a shot or a speed change at the playhead by splitting whatever is there
@@ -597,9 +604,11 @@ function put(c,A,st,alpha=1){
   c.save();c.globalAlpha=alpha;c.translate(st.x,st.y);
   if(q.show&&st.y>395&&!C.flat){c.fillStyle='rgba(43,22,64,.22)';const k=clamp(1+q.y/260,.4,1);c.fill(ell(q.lie?-st.dir*q.lie*70*st.s:0,2,(C.bw*.62+(q.lie||0)*40)*st.s*k,9*st.s*k))}
   c.scale(st.s*st.dir,st.s);if(st.r){const m=tall(C)/2;c.translate(0,-m);c.rotate(st.r*PI/180*st.dir);c.translate(0,m)}
-  if(alpha<1){const o=ghost(C,q,st);c.drawImage(o,-200,-330,400,400)}else drawChar(c,C,q,st.face,st.lt,C.prop?st.act:st.act==='talk');
+  if(alpha<1){const o=ghost(C,q,st);c.drawImage(o,-200,-330,400,400)}else drawChar(c,C,q,st.face,st.lt,C.prop?st.act:['talk','laugh','cry'].includes(st.act));
   c.restore();
   if(q.stars)for(let i=0;i<4;i++){const a=st.lt*4+i*PI/2,x=st.x-st.dir*(tall(C)-25)*st.s+Math.cos(a)*42*st.s,y=st.y-(C.bw*.5+48)*st.s+Math.sin(a)*12*st.s;star(c,x,y,10*st.s,'#ffd84d')}
+  if(st.act==='five'&&st.lt>.44&&st.lt<.85){const u=(st.lt-.44)/.41,x=st.x+st.dir*66*st.s,y=st.y-(tall(C)*.78+34)*st.s;c.globalAlpha=1-u*u;for(let i=0;i<6;i++){const a=i*PI/3-.5;star(c,x+Math.cos(a)*u*58,y+Math.sin(a)*u*58,(13-u*5),i%2?'#fff':'#ffd84d')}c.globalAlpha=1}
+  if(st.act==='cry'){const m=turned(st,C,{x:st.x+8*st.dir*st.s,y:st.y-(tall(C)-C.head*.9)*st.s},1);for(let i=0;i<10;i++){const u=(st.lt*1.1+i*.1)%1,w=i%2?1:-1;c.fillStyle='#58b9f0';c.globalAlpha=1-u*.5;c.fill(ell(m.x+w*(16+u*52)*st.s,m.y+(-46*u+110*u*u)*st.s,5*st.s,7*st.s))}c.globalAlpha=1}
   if(st.act==='grow'&&st.g)for(let i=0;i<8;i++){const a=i*PI/4+st.lt*2,r=(60+st.lt/st.len*70)*st.s;star(c,st.x+Math.cos(a)*r,st.y-tall(C)*.5*st.s+Math.sin(a)*r,8*st.s,i%2?'#fff':'#ff7db0')}
   if(st.act==='poof'&&st.g){const p=st.lt/st.len;puff(c,st.g.from,C,(p-.25)/.4);puff(c,st.g.to,C,(p-.5)/.4)}
 }
@@ -691,6 +700,7 @@ function cues(){const E=[];for(const A of Z.actors)for(const g of track(A)){cons
   switch(g.b.a){case'walk':n(.33,()=>hiss(.05,500,.35),.15);break;case'run':n(.19,()=>hiss(.05,800,.4),.05);break;
   case'jump':n(g.len/Math.max(1,Math.round(g.len/CONFIG.hopTime)),()=>tone(180,620,.28,'triangle',.4),.15);break;case'fly':E.push([g.t0,()=>hiss(.9,1200,.3)]);break;
   case'poof':E.push([g.t0+.3,()=>hiss(.4,700,.6)],[g.t0+.62,()=>tone(500,1400,.25,'sine',.3)]);break;case'spin':E.push([g.t0,()=>tone(300,1100,.35,'triangle',.25)],[g.t0+g.len*.5,()=>tone(1100,400,.3,'triangle',.2)]);break;case'grow':[0,.33,.66].forEach((d,i)=>E.push([g.t0+d*g.len,()=>tone(300+i*150,420+i*170,.22,'square',.12)]));break;
+  case'laugh':{let i=0;n(.23,()=>{const k=C.voice*(1.35-.08*(i++%4));tone(k,k*.8,.13,'triangle',.28)},.05);break}case'cry':n(.55,()=>tone(C.voice*1.5,C.voice*.8,.45,'triangle',.25),.1);break;case'five':E.push([g.t0+.47,()=>{hiss(.09,1800,.7);tone(700,1400,.25,'triangle',.3)}]);break;
   case'slip':E.push([g.t0+.02,()=>tone(1100,220,.42,'sine',.35)],[g.t0+.46,()=>{tone(130,45,.25,'triangle',.7);hiss(.12,300,.5)}]);break;
   case'dance':n(.5,()=>tone(170,60,.12,'triangle',.5));n(.5,()=>hiss(.04,5000,.3),.25);break;
   case'talk':{let i=0;n(.12,()=>{const k=C.voice*(1+.28*Math.sin(i++*2.3));tone(k,k*1.15,.1,'triangle',.28)},.05)}}}
@@ -778,7 +788,7 @@ function paintTile(c,w,h,ch,a,f,t){
   c.save();c.clearRect(0,0,w,h);c.translate(w/2,h*.93);
   if(a==='hide'){c.globalAlpha=.28}if(a==='slip'){c.translate(w*.3,0);z*=.8}if(a==='jump')z*=.72;if(a==='fly'){c.translate(-w*.06,-h*.18);z*=.85}
   if(a==='grow')z*=.5+.5*((t%1.4)/1.4);
-  c.scale(z,z);if(a==='spin'){const m=tall(C)/2;c.translate(0,-m);c.rotate((t%1.4)/1.4*2*PI);c.scale(.85,.85);c.translate(0,m)}const q=poseOf(C,a,a==='fly'?.5+t%1:t%len,a==='fly'?99:len);drawChar(c,C,q,f,t,C.prop?a:a==='talk');c.restore();
+  c.scale(z,z);if(a==='spin'){const m=tall(C)/2;c.translate(0,-m);c.rotate((t%1.4)/1.4*2*PI);c.scale(.85,.85);c.translate(0,m)}const q=poseOf(C,a,a==='fly'?.5+t%1:t%len,a==='fly'?99:len);drawChar(c,C,q,a==='laugh'?'laugh':a==='cry'?'sad':f,t,C.prop?a:['talk','laugh','cry'].includes(a));c.restore();
   if(a==='poof'){const u=(t%1.2)/1.2;c.save();c.translate(w/2,h*.93);c.scale(z,z);puff(c,{x:0,y:0,s:1},C,(u-.25)/.5);c.restore()}
 }
 function faceTile(c,w,h,ch,f,t){const C=DEF[ch];if(C.prop){c.clearRect(0,0,w,h);const z=Math.min(h*.8/C.bh,w*.8/C.bw);c.save();c.translate(w/2,h*.5+C.bh*z/2);c.scale(z,z);drawProp(c,C,propPose(C,'stand',0,1),0,'stand');c.restore();return}c.clearRect(0,0,w,h);c.save();c.translate(w/2,h*.6);const z=h/(C.head*3);c.scale(z,z);drawHead(c,C,f,t,0);c.restore()}
@@ -789,7 +799,7 @@ function timeline(){
   $('tin').style.width=x(T)+220+'px';
   let r='<b id="knob"></b>';for(let i=0;i<=T+2;i++)r+=`<i style="left:${x(i)}px">${i}</i>`;$('ruler').innerHTML=r;
   const blk=(id,kind,a,t0,len,col,img,name)=>{const on=s.block===id;return`<button class="blk ${on?'on':''}" data-k="${kind}" data-a="${a}" data-b="${id}" style="left:${x(t0)}px;width:${Math.max(26,len*k-2)}px;background:${col}" aria-label="${name}, ${len.toFixed(1)} seconds">${img}<span ${len*k<84?'hidden':''}>${name}<small>${len.toFixed(1)}s</small></span>${on?'<i class="grip"></i>':''}${on&&kind==='block'&&a&&track(actor())[0]?.b.id===id?'<i class="grip in"></i>':''}</button>`};
-  let h='';for(const A of LS?Z.actors.filter(a=>a===LS.hero()):Z.actors){const g=track(A),e=endOf(A);
+  let h='';for(const A of LS?LS.rows():Z.actors){const g=track(A),e=endOf(A);
     h+=`<div class="row" data-row="${A.id}"><button class="who ${s.actor===A.id?'on':''}" data-who="${A.id}" aria-label="${DEF[A.ch].name}" style="background-image:url(${headPic(A.ch)})"></button>`+
       g.map(o=>blk(o.b.id,'block',A.id,o.t0,o.len,MOVES[o.b.a].col,`<img alt="" src="${thumb(A.ch,o.b.a,o.b.f)}">`,moveName(A.ch,o.b.a))).join('')+
       (T-e>.9&&!A.gone?`<div class="hold" style="left:${x(e)+60}px;width:${(T-e)*k-60}px"></div>`:'')+
@@ -806,7 +816,7 @@ function timeline(){
 }
 const shotName=b=>b.z<1.15?'Wide':b.z<2?'Medium':'Close';
 const TL=$('tl'),timeAt=e=>{const r=$('tin').getBoundingClientRect();return Math.max(0,(e.clientX-r.left-56)/CONFIG.pps)};
-TL.addEventListener('click',e=>{if(e.target.closest('#newrow,#ruler'))return;const b=e.target.closest('button');if(LS){if(b?.dataset.add===LS.hero()?.id){audio();LS.on('plus')}return}
+TL.addEventListener('click',e=>{if(e.target.closest('#newrow,#ruler'))return;const b=e.target.closest('button');if(LS){if(b?.dataset.add===LS.focus()?.id){audio();LS.on('plus')}else if(b?.dataset.add&&LS.want==='plus'){audio();LS.miss()}return}
   if(!b){const r=e.target.closest('.row');if(r){if(S.playing)stop();S.t=Math.min(timeAt(e),total());dirty=true}return}
   audio();const d=b.dataset;
   if(d.add)select({kind:'add',actor:d.add});else if(d.addbg)select({kind:'addbg'});else if(d.addcam)select({kind:'addcam'});else if(d.cam)select({kind:'cam',block:Z.cam[0].id});else if(d.place)select({kind:'bg',block:Z.bg.blocks[0].id},'place');
@@ -1028,14 +1038,7 @@ const TWO={z:1.7,x:485,y:375};
 const PLANS={"Let's get HUGE!":{does:'get huge',tip:'Tap a red plus, pick Grow, then pull the red dot.'},"Let's make them dance!":{does:'make them dance',tip:'Tap the red plus next to the bad guys and pick Wobble.'},"Let's scare them away!":{does:'scare them away',tip:'Tap a red plus, pick Talk, and type BOO!'}};
 // keeps somebody waiting until it is their turn
 const fill=(A,t)=>{const d=Math.round((t-endOf(A))*10)/10;if(d>=.1){A.blocks.push(B('stand',A.blocks.at(-1)?.f||'happy',{dur:d}));rev++}};
-// the last checkpoint: the stage is set, every tool is unlocked, and the ending is theirs
-function finale(me){
-  const z=scene(me,me.place);z.cut='wipe';z.note='How does it end? You decide!';cue(me,570,'mad',.8);me.hero().start.dir=-1;
-  Z.actors.push({id:uid(),ch:me.helpCh,at:0,start:{x:730,y:G+14,s:1,dir:-1},blocks:[B('stand','mad',{dur:.8})]});[[60,462],[150,486],[-20,496]].forEach(([x,y])=>foe(me,x,y,0,[B('stand','happy',{dur:.8})]));
-  const N=nameOf(me.heroCh),F=FOES[me.foe];P.title=`${N} and the ${F}`;P.scenes.forEach((z,i)=>z.note=[`${N} was ${HERE[me.place]}.`,`The villain had an evil idea.`,`The ${F} came! They ran and ran.`,`${N} jumped over the hole.`,`${nameOf(me.helpCh)} came to help. The plan: ${PLANS[me.plan].does}!`][i]??z.note);
-  P.finale={z:z.id,tale:'run',plan:me.plan,n:Z.actors.reduce((a,b)=>a+b.blocks.length,0)};
-  try{localStorage.removeItem(me.tale.save)}catch{}
-  const done=P;leave(true);P=done;keep();enter(P.scenes.length-1);shout(`The ending is YOURS! You have every tool now. ${PLANS[me.plan].tip}`,DEF[me.heroCh].voice)}
+function finale(me){const N=nameOf(me.heroCh),F=FOES[me.foe];wrapUp(me,`${N} and the ${F}`,[`${N} was ${HERE[me.place]}.`,`The villain had an evil idea.`,`The ${F} came! They ran and ran.`,`${N} jumped over the hole.`,`${nameOf(me.helpCh)} came to help. The plan: ${PLANS[me.plan].does}!`])}
 const KNOBS={size:1,turn:1,flip:1};
 let shoutAt=0;function shout(text,voice){shoutAt=performance.now();$('coach').hidden=false;$('coach').firstChild.textContent=text;$('coach').lastChild.style.display='none';speak(text,voice)}
 addEventListener('pointerdown',()=>{if(!LS&&performance.now()-shoutAt>400)$('coach').hidden=true},true);
@@ -1068,12 +1071,56 @@ const TWIST=[
  {name:'Payback!',free:1}
 ];
 const looks=()=>JSON.stringify(Z.actors.map(a=>[a.start,a.blocks.map(b=>[b.to,b.dir,b.a])]));
-function payback(me){
-  const z=scene(me,me.place),N=nameOf(me.heroCh),F=nameOf(me.helpCh);z.cut='wipe';z.note='Payback! What happens to the prankster?';cue(me,280,'sneaky',.8);somebody(me.treat,130);somebody(me.helpCh,620,{dir:-1,f:'scared'});
-  P.title=`${N} and the Upside Down Day`;P.scenes.forEach((z,i)=>z.note=[`${N} was having a great day.`,`${F} turned ${N} upside down!`,`${N} ran the wrong way.`,`${N} got teeny tiny.`,`A giant somersault!`][i]??z.note);
-  P.finale={z:z.id,tale:'twist',text:'PAYBACK!',n:Z.actors.reduce((a,b)=>a+b.blocks.length,0)};rev++;
-  try{localStorage.removeItem(me.tale.save)}catch{}
-  const done=P,who=Z.actors.at(-1);leave(true);P=done;keep();enter(P.scenes.length-1);P.finale.look=looks();shout(`PAYBACK TIME! Tap the red plus next to ${F}. Make them spin, flip them, shrink them! You decide!`,DEF[me.heroCh].voice)}
+/* ---------- The endings: one tap per beat. Who talks, who acts, and the camera is already in the right place ---------- */
+const close=(q,A)=>frameOn({...q,dir:q.dir||1},DEF[A.ch],clamp(2.5/q.s,1.15,3));
+const now=()=>Math.max(0,...Z.actors.map(endOf)),sync=()=>{const t=now();Z.actors.forEach(a=>fill(a,t));return t};
+const frameAt=(f,on)=>{const t=now();splice(Z.cam,t,{...shot(),...fit(f),on,dur:.4})};
+const wide=()=>frameAt({z:1,x:W/2,y:H/2}),zoomOn=A=>{const q=track(A).at(-1).to;frameAt(close(q,A),A.id)};
+const did=(A,...bs)=>{bs.forEach(b=>A.blocks.push(b));rev++};
+const spotOf=A=>({...track(A).at(-1).to});
+const pickOf=(ch,f,list)=>list.map(([v,n,a])=>[v,n,(x,w,h,t)=>paintTile(x,w,h,ch(),a||v,f,t)]);
+const lineStep=(title,ask,lead,lines,f,pre)=>({want:'pick',words:1,title,say:ask,lead,pre,tiles:m=>lines(m).map(v=>[v,v]),apply(m,v){const t=sync(),A=lead(m);did(A,B('talk',f,{text:v}));return[t,now()]}});
+// both of them meet in the middle and celebrate
+function together(a,b,v){let t=sync();for(const A of[a,b]){const q=spotOf(A);if(Math.abs(q.s-1)>.05||near360(q.r)>5)did(A,B('grow','happy',{dur:.6,to:{x:q.x,y:G,s:1,r:Math.round(q.r/360)*360}}))}sync();
+  const x=spotOf(a).x;did(b,B('walk','happy',{dur:.7,dir:-1,to:{x:x+132,y:G,s:1}}));fill(a,now());a.blocks.at(-1).dir=1;a.blocks.at(-1).f='happy';
+  for(const[A,d]of[[a,1],[b,-1]])did(A,v==='five'?B('five','laugh',{dir:d}):v==='dance'?B('dance','laugh',{dir:d}):B('spin','laugh',{dir:d,dur:1.1,to:{...spotOf(A),r:spotOf(A).r+360*d}}));return[t,now()]}
+const myPlus=(lead,say,wrong,pre)=>({want:'plus',title:'Find MY red plus',lead,say,wrong,pre,all:1});
+const MEET=m=>pickOf(()=>m.heroCh,'laugh',[['five','High five'],['dance','Dance'],['spin','Spin']]);
+const meetStep=(ask)=>({want:'pick',title:'How do we celebrate?',say:ask,pre:wide,tiles:MEET,apply:(m,v)=>together(m.hero(),m.help(),v)});
+const everybody={want:'pick',title:'What does everybody do?',say:()=>'WIDE SHOT! Did everybody hear that?! Finger, what do we all do?',pre:wide,tiles:m=>pickOf(()=>m.helpCh,'happy',[['laugh','Laugh'],['cry','Cry'],['dance','Dance'],['sleep','Fall asleep','stand']]).map((o,i)=>i<3?o:[o[0],o[1],(x,w,h,t)=>paintTile(x,w,h,m.heroCh,'stand','sleepy',t)]),
+  apply(m,v){const t=sync();for(const A of Z.actors){if(A.ch===m.treat)continue;if(isProp(A.ch)){const q=spotOf(A);if(q.x<0||q.r%360)did(A,B('jump','happy',{dur:.9,dir:1,to:{x:A.start.x,y:A.start.y,s:1,r:Math.round(q.r/360)*360}}));did(A,v==='sleep'?B('slip','happy',{dur:2.600}):B('dance','happy',{dur:2.600}))}else did(A,v==='sleep'?B('stand','sleepy',{dur:2.800}):B(v,v==='cry'?'sad':'laugh',{dur:2.800}))}return[t,now()]}};
+const middleFoe=()=>foes()[1];
+const RUN_END={name:'The end',ending:1,done:()=>'THE END! Thank you, Finger! We could NOT have done it without you!',open(m){const z=scene(m,m.place);z.cut='wipe';m.mood='happy';cue(m,645,'mad',.7);m.hero().start.dir=-1;
+    Z.actors.push({id:uid(),ch:m.helpCh,at:0,start:{x:810,y:G,s:1,dir:-1},blocks:[B('stand','mad',{dur:.7})]});[[110,466],[210,486],[310,466]].forEach(([x,y])=>foe(m,x,y,0,[B('stand','happy',{dur:.7})]))},steps:[
+  lineStep('Give us a scary line!',()=>'Finally, a WIDE shot! We all fit! Hey, Finger! Give us something SCARY to say!',middleFoe,()=>['We found you!','Give us all your snacks!','Nowhere to run!'],'happy',()=>frameAt({z:1.800,x:210,y:385})),
+  lineStep('What is my comeback?',()=>'HEY! Camera! Over HERE! Close-up! ...Much better. Now give me a good comeback!',m=>m.hero(),()=>['Not today!','We have a PLAN!','You smell funny!'],'mad',m=>zoomOn(m.hero())),
+  myPlus(m=>m.hero(),()=>'Time for the plan! Look at the faces on the left. Find MINE and tap my red plus!',m=>`That is not my face! Find ${nameOf(m.heroCh)}! That is ME!`,wide),
+  {want:'pick',title:'What do I do?',say:m=>`The plan was to ${PLANS[m.plan].does}. But you are the boss, Finger. What do I do?`,tiles:m=>{const L=[['grow','Get HUGE'],['dance','Dance'],['boo','Yell BOO!','talk'],['spin','Super spin']],k={'get huge':0,'make them dance':1,'scare them away':2}[PLANS[m.plan].does];return pickOf(()=>m.heroCh,'mad',[L[k],...L.filter((_,i)=>i!==k)])},
+    apply(m,v){const t=sync(),A=m.hero(),q=spotOf(A);did(A,v==='grow'?B('grow','mad',{dur:1.200,to:{...q,s:1.9}}):v==='boo'?B('talk','mad',{text:'BOO!'}):v==='spin'?B('spin','laugh',{dur:1.500,to:{...q,r:q.r-720}}):B('dance','laugh'));return[t,now()]}},
+  {want:'pick',title:'What do we do?!',lead:middleFoe,say:()=>'WHOA! We did NOT see that coming! Finger! What do we do?!',tiles:m=>pickOf(()=>m.foe,'happy',[['run','Run away'],['dance','Dance too'],['slip','Fall over'],['poof','Poof!']]),
+    apply(m,v){const t=sync();foes().forEach((A,i)=>{const q=spotOf(A);fill(A,t+.1+i*.15);did(A,v==='run'?B('jump','happy',{dur:1.300,dir:-1,to:{...q,x:q.x-460}}):v==='poof'?B('poof','happy',{to:{...q,x:-250}}):v==='slip'?B('slip','happy',{dur:1.900}):B('dance','happy',{dur:2}))});return[t,now()]}},
+  myPlus(m=>m.help(),()=>'Psst! Finger! Do not forget ME! Find my face and tap MY red plus!',()=>'Nope! Look for the good-looking one. That is me!'),
+  {want:'pick',title:'What do I do?',lead:m=>m.help(),say:()=>'It WORKED! Ooh, ooh, my turn! What do I do?',tiles:m=>pickOf(()=>m.helpCh,'laugh',[['jump','Jump'],['dance','Dance'],['spin','Spin'],['laugh','Laugh']]),
+    apply(m,v){const t=sync(),A=m.help(),q=spotOf(A);did(A,B(v,'laugh',v==='jump'?{dur:1.800,to:q}:v==='spin'?{to:{...q,r:q.r-360}}:{}));return[t,now()]}},
+  meetStep(()=>'We did it! I would high five YOU, but there is a screen in the way. How do we celebrate?'),
+  lineStep('Make me say something silly!',()=>'Is this MY close-up?! Is my nose too big? Quick, give me something SILLY to say!',m=>m.help(),()=>['I forgot why I came.','My underpants are on my head!','Is it snack time yet?','That burp was me.'],'sneaky',m=>zoomOn(m.help())),
+  everybody]};
+const TRICKS=[['flip','Flip upside down','spin'],['tiny','Make them tiny','grow'],['spin','Spin them silly'],['dance','Make them dance']];
+const trick=(title,ask)=>({want:'pick',title,lead:m=>m.help(),say:ask,tiles:m=>pickOf(()=>m.helpCh,'wow',TRICKS.filter(o=>o[0]!==m.used)),
+  apply(m,v){m.used=v;const t=sync(),A=m.help(),q=spotOf(A);did(A,v==='flip'?B('spin','wow',{dur:.8,to:{...q,r:q.r+180}}):v==='tiny'?B('grow','wow',{dur:1,to:{...q,s:.35}}):v==='spin'?B('spin','wow',{dur:1.700,to:{...q,r:q.r+1080}}):B('dance','wow',{dur:2}));return[t,now()]}});
+const TWIST_END={name:'Payback!',ending:1,done:()=>'THE END! Thank you, Finger! We could NOT have done it without you!',open(m){const z=scene(m,m.place);z.cut='wipe';m.mood='happy';m.used=null;cue(m,420,'sneaky',.7);somebody(m.treat,200);somebody(m.helpCh,700,{dir:-1,f:'scared',blocks:[B('stand','scared',{dur:.7})]})},steps:[
+  lineStep('What do I say?',()=>'Uh oh. Finger? Why is the camera so close? Why are you SMILING? What do I say?!',m=>m.help(),()=>['Uh oh.','It was just a joke!','Who, me?'],'scared',m=>zoomOn(m.help())),
+  lineStep('What do I say?',()=>'My turn, camera! Hee hee. You and me, Finger. It is PAYBACK time. What do I say?',m=>m.hero(),()=>['Now it is MY turn!','Payback time!','Tee hee hee!'],'sneaky',m=>zoomOn(m.hero())),
+  {...myPlus(m=>m.help(),m=>`Now find ${nameOf(m.helpCh)}'s face on the left, and tap THAT red plus. Hee hee hee!`,m=>`Not MY plus! Do not prank ME! Find ${nameOf(m.helpCh)}!`,wide),who:m=>m.hero(),title:'Find the prankster'},
+  trick('What trick do you play?',()=>'No no no! Finger, we can talk about this! What are you going to DO to me?!'),
+  trick('One more trick!',()=>'WAAAH! Okay, very funny! You are done now, right? ...RIGHT?'),
+  lineStep('What do I say now?',()=>'Do NOT film me like this! Oh, you ARE filming. Fine. What do I say?',m=>m.help(),()=>['I am SORRY!','Do it AGAIN!','I can see my own butt!'],'wow',m=>zoomOn(m.help())),
+  meetStep(()=>'Ha! Okay, we are even. Put everybody back to normal, Finger. How do we make up?'),
+  lineStep('Make me say something silly!',()=>'One last close-up! I want the LAST word. Give me something SILLY to say!',m=>m.hero(),m=>[`I licked the ${TREATS[m.treat]}.`,'I think I am still upside down.','That burp was me.','My underpants are on my head!'],'sneaky',m=>zoomOn(m.hero())),
+  everybody]};
+function wrapUp(me,title,notes){P.title=title;P.scenes.forEach((z,i)=>z.note=notes[i]??'And that is how it ends!');try{localStorage.removeItem(me.tale.save);localStorage.setItem(me.tale.made,'1')}catch{}leave(true);watch()}
+RUN[RUN.length-1]=RUN_END;TWIST[TWIST.length-1]=TWIST_END;
+function payback(me){const N=nameOf(me.heroCh),F=nameOf(me.helpCh);wrapUp(me,`${N} and the Upside Down Day`,[`${N} was having a great day.`,`${F} turned ${N} upside down!`,`${N} ran the wrong way.`,`${N} got teeny tiny.`,`A giant somersault!`])}
 const TALES=[
   {id:'run',save:KEY_()+'.story',made:KEY_()+'.made',chapters:RUN,finale,lib(me,p,gap){gap(me.heroCh&&nameOf(me.heroCh));p.append(' was ');gap(HERE[me.place]);p.append(' when the ');gap(FOES[me.foe]);p.append(' came. Then ');gap(me.helpCh&&nameOf(me.helpCh));p.append(' had a plan: ');gap(me.plan&&PLANS[me.plan].does);p.append('!');}},
   {id:'twist',save:KEY_()+'.story2',made:KEY_()+'.made2',chapters:TWIST,finale:payback,lib(me,p,gap){gap(me.heroCh&&nameOf(me.heroCh));p.append(' was ');gap(HERE[me.place]);p.append(' looking for a ');gap(TREATS[me.treat]);p.append('. But sneaky ');gap(me.helpCh&&nameOf(me.helpCh));p.append(' turned everything upside down!')}}
@@ -1087,20 +1134,20 @@ function speak(text,voice){if(mute)return;const y=window.speechSynthesis;
 function point(el){const h=$('hand');h.toggleAttribute('hidden',!el);if(el){const b=el.getBoundingClientRect();h.style.left=b.left+b.width*.55+'px';const low=b.bottom+34>innerHeight;h.style.top=low?b.top-52+'px':b.top+b.height*.6+'px';h.style.rotate=low?'180deg':''}}
 function lesson(tale=TALES[0],from=null){
   stop();STORY=tale.chapters;if(!LS)saveNow();
-  const me=LS={tale,treat:null,was:LS?LS.was:P,c:0,i:0,heroCh:null,place:null,foe:null,helpCh:null,plan:null,help:()=>Z.actors.find(a=>a.ch===me.helpCh),mood:'happy',zone:0,busy:false,rest:false,since:0,line:'',who:null,hint:false,hero:()=>Z.actors.find(a=>a.ch===(STORY[me.c].villain?me.foe:me.heroCh))};
+  const me=LS={tale,treat:null,was:LS?LS.was:P,c:0,i:0,heroCh:null,place:null,foe:null,helpCh:null,plan:null,help:()=>Z.actors.find(a=>a.ch===me.helpCh),mood:'happy',rows:()=>{const q=STORY[me.c].steps[me.i],f=me.focus();return q?.all&&!me.rest?[...new Set([me.hero(),me.help(),me.foe&&foes()[1]])].filter(Boolean):Z.actors.filter(a=>a===f)},focus:()=>{const q=STORY[me.c].steps[Math.min(me.i,STORY[me.c].steps.length-1)];return q.lead?q.lead(me):me.hero()},zone:0,busy:false,rest:false,since:0,line:'',who:null,hint:false,hero:()=>Z.actors.find(a=>a.ch===(STORY[me.c].villain?me.foe:me.heroCh))};
   P={id:uid(),title:'My story',scenes:[]};Z=null;
   if(from){Object.assign(me,{c:from.c,heroCh:from.heroCh,place:from.place,foe:from.foe,helpCh:from.helpCh,plan:from.plan,treat:from.treat,mood:from.mood});P=mend(from.p);S.si=P.scenes.length-1;Z=P.scenes.at(-1)}
   undo=[];redo=[];S.view='scene';S.sel=null;S.t=0;S.vb=0;document.body.dataset.lesson=1;$('shelf').hidden=true;
   const step=()=>STORY[me.c].steps[me.i];
   const talk=(text,who)=>{me.line=text;me.who=who===undefined?me.hero():who;$('coach').hidden=false;$('coach').firstChild.textContent=text;$('coach').lastChild.style.display=me.who?'':'none';me.since=performance.now();speak(text,me.who?DEF[me.who.ch].voice||110:240);dirty=true};
-  const chapter=()=>{me.rest=false;me.i=0;if(STORY[me.c].free)return tale.finale(me);
+  const chapter=()=>{me.rest=false;me.i=0;
     try{localStorage.setItem(tale.save,JSON.stringify({c:me.c,heroCh:me.heroCh,place:me.place,foe:me.foe,helpCh:me.helpCh,plan:me.plan,treat:me.treat,mood:me.mood,p:P}))}catch{}
     STORY[me.c].open?.(me);cache.clear();rev++;S.sel=null;TL.scrollLeft=0;begin()};
   const begin=()=>{const q=step();q.pre?.(me);cache.clear();rev++;const A=me.hero();me.busy=false;me.want=q.want;me.zone=q.want==='drop'?q.zone:0;me.hint=false;
-    S.sel=['drop','size','turn','flip'].includes(q.want)?{kind:'block',actor:A.id,block:A.blocks.at(-1).id}:null;S.end='end';rev++;S.t=q.at??(A?endOf(A):0);ui();
-    TL.scrollLeft=A?Math.max(0,endOf(A)*CONFIG.pps-150):0;talk(q.say(me),q.who?q.who(me):A)};
+    S.sel=['drop','size','turn','flip'].includes(q.want)?{kind:'block',actor:A.id,block:A.blocks.at(-1).id}:null;S.end='end';rev++;S.t=q.at??(STORY[me.c].ending?now():A?endOf(A):0);ui();
+    TL.scrollLeft=A?Math.max(0,S.t*CONFIG.pps-150):0;talk(q.say(me),q.who?q.who(me):q.lead?q.lead(me):A)};
   const next=()=>{if(LS!==me)return;me.i++;if(step())return begin();
-    if(STORY[me.c+1]?.free)me.mood='happy';me.want='next';me.rest=true;me.busy=false;S.sel=null;ui();talk(STORY[me.c].done(me),null);[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,f,.22,'triangle',.3),i*110))};
+    me.want='next';me.rest=true;me.busy=false;S.sel=null;ui();talk(STORY[me.c].done(me),null);[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,f,.22,'triangle',.3),i*110))};
   const show=(span,then)=>{S.sel=null;ui();play(span[0],Math.min(span[1],total()),()=>{if(LS===me)then()})};
   me.chose=v=>{const q=step();if(me.busy||me.rest||q.want!=='pick')return;me.busy=true;point(null);
     if(q.yes&&!q.yes.includes(v)){talk(q.oops[v]);me.hint=true;
@@ -1108,6 +1155,7 @@ function lesson(tale=TALES[0],from=null){
       const A=me.hero(),f=track(A).at(-1).to,b=B(v,v==='slip'?'wow':'happy');if(MOVES[v].go)b.to={x:f.x+(v==='walk'?140:0),y:f.y,s:f.s};A.blocks.push(b);rev++;const g=track(A).at(-1);
       return show([g.t0,g.t1],()=>{A.blocks.pop();rev++;S.t=endOf(A);me.busy=false;ui();talk(q.oops[v])})}
     const span=q.apply(me,v);cache.clear();rev++;tone(300,900,.2,'triangle',.25);if(span){$('coach').hidden=true;show(span,next)}else{ui();setTimeout(next,350)}};
+  me.miss=()=>{const q=step();if(me.busy||me.rest)return;tone(260,170,.2,'triangle',.3);me.hint=true;talk(q.wrong?q.wrong(me):'Not that one!',me.focus())};
   me.on=ev=>{const q=step();if(me.busy||me.rest||!q||q.want!==ev)return;
     if(ev==='plus'){tone(500,800,.12,'triangle',.3);return next()}
     const A=me.hero(),e=track(A).at(-1).to,v={drop:e.x,size:e.s,turn:e.r}[ev];if(ev==='flip'){const b=A.blocks.at(-1);b.to.x=2*track(A).at(-1).from.x-b.to.x;delete b.dir;rev++}
@@ -1115,19 +1163,19 @@ function lesson(tale=TALES[0],from=null){
     tone(520,1040,.25,'triangle',.35);me.busy=true;me.zone=0;const g=track(A).at(-1);$('coach').hidden=true;show([g.t0,g.t1],next)};
   const big=(n,f)=>{const b=document.createElement('button');b.className='btn big hot';b.id='onward';b.textContent=n;b.onclick=()=>{audio();f()};$('tiles').append(b)};
   me.panel=title=>{const box=$('tiles'),q=step();
-    if(me.rest){title('Checkpoint!');const d=document.createElement('div');d.id='lib';d.innerHTML='<canvas width="260" height="260"></canvas><p></p>';const p=d.lastChild,gap=v=>{const b=document.createElement('b');b.textContent=v||'?';if(!v)b.className='gap';p.append(b)};
+    if(me.rest){title(STORY[me.c+1]?'Checkpoint!':'You made a cartoon!');const d=document.createElement('div');d.id='lib';d.innerHTML='<canvas width="260" height="260"></canvas><p></p>';const p=d.lastChild,gap=v=>{const b=document.createElement('b');b.textContent=v||'?';if(!v)b.className='gap';p.append(b)};
       tale.lib(me,p,gap);box.append(d);pie(d.firstChild.getContext('2d'),me.c+1);
-      const nx=STORY[me.c+1];return big(nx.free?'Make my own ending!':`Next: ${nx.name}`,()=>{me.c++;chapter()})}
+      const nx=STORY[me.c+1];return big(nx?`Next: ${nx.name}`:'Watch my cartoon!',()=>{if(!nx)return tale.finale(me);me.c++;chapter()})}
     title(q.title);
     if(q.want==='pick')return q.tiles(me).forEach(([v,n,draw])=>{if(!q.words)return tile(n,draw,0,()=>me.chose(v),{wide:q.wide});const b=document.createElement('button');b.className='btn big line';b.textContent=v;b.onclick=()=>{audio();me.chose(v)};box.append(b)});
     if(q.want==='next'&&!me.busy)big(q.button,()=>{if(me.busy)return;me.busy=true;point(null);$('coach').hidden=true;const span=q.apply(me);cache.clear();rev++;TL.scrollLeft=0;show(span,next)});
-    const c=document.createElement('canvas'),x=c.getContext('2d'),C=DEF[me.hero().ch];c.id='closeup';c.width=720;c.height=540;c.setAttribute('aria-hidden','true');box.append(c);
-    const L=t=>{x.clearRect(0,0,720,540);x.save();x.translate(345,280);x.scale(3.350,3.350);x.rotate((calm?0:Math.sin(t*2.2)*.05)+(track(me.hero()).at(-1)?.to.r||0)*PI/180);const gab=performance.now()-me.since<me.line.length*62;C.prop?(x.translate(0,C.bh*.62),x.scale(1.35,1.35),C.draw(x,t)):drawHead(x,C,me.mood,t,gab&&!calm?Math.abs(Math.sin(t*11)*.7+Math.sin(t*17.3)*.4):0);x.restore()};L.el=c;live.push(L);L(.4)};
+    const c=document.createElement('canvas'),x=c.getContext('2d'),C=DEF[(me.focus()||me.hero()).ch];c.id='closeup';c.width=720;c.height=540;c.setAttribute('aria-hidden','true');box.append(c);
+    const L=t=>{x.clearRect(0,0,720,540);x.save();x.translate(345,280);x.scale(3.350,3.350);x.rotate((calm?0:Math.sin(t*2.2)*.05)+(track(me.focus()||me.hero()).at(-1)?.to.r||0)*PI/180);const gab=performance.now()-me.since<me.line.length*62;C.prop?(x.translate(0,C.bh*.62),x.scale(1.35,1.35),C.draw(x,t)):drawHead(x,C,me.mood,t,gab&&!calm?Math.abs(Math.sin(t*11)*.7+Math.sin(t*17.3)*.4):0);x.restore()};L.el=c;live.push(L);L(.4)};
   me.tick=()=>{if((me.zone||KNOBS[me.want])&&!me.busy&&!calm)dirty=true;
     if(me.who&&!$('coach').hidden){const st=at(me.who,S.t),r=stage.getBoundingClientRect(),c=$('coach').getBoundingClientRect();$('coach').style.setProperty('--tx',clamp(r.left+(st.x*S.V.k+S.V.ox)/W*r.width-c.left,24,c.width-24)+'px')}
     if(me.busy||S.playing)return point(null);
     const q=step(),late=performance.now()-me.since>6000;let el=null;
-    if(me.rest||me.want==='next')el=$('onward');else if(me.want==='plus')el=TL.querySelector('.add');else if(me.want==='pick'&&q.yes&&(me.hint||late))el=$('tiles').children[q.tiles(me).findIndex(o=>q.yes.includes(o[0]))];
+    if(me.rest||me.want==='next')el=$('onward');else if(me.want==='plus'){if(!q.all||me.hint||late)el=TL.querySelector(`[data-add="${me.focus()?.id}"]`)}else if(me.want==='pick'&&q.yes&&(me.hint||late))el=$('tiles').children[q.tiles(me).findIndex(o=>q.yes.includes(o[0]))];
     point(el)};
   chapter();
 }
