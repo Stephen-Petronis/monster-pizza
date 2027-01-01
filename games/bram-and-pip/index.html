@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Bram and Pip</title>
-<meta name="claude:search" content="A two-player co-op puzzle platformer for one iPad held sideways. One player is Bram, a big knight with a sword and shield who acts as a ladder and a weight; the other is Pip, a tiny acorn-hooded climber who fits through small tunnels. Thirty-one storybook levels lead from sunny fields into Lord Grumble's castle, dungeon and throne room, with plates, levers, lifts, stone blocks, seesaws, rising water, cranks, mazes, mirrors, spikes, bees and a boss fight. Couch co-op, asymmetric teamwork game.">
+<meta name="claude:search" content="A two-player co-op puzzle platformer for one iPad held sideways. One player is Bram, a big knight with a sword and shield who acts as a ladder and a weight; the other is Pip, a tiny acorn-hooded climber who fits through small tunnels. Sixty-one storybook levels lead from sunny fields into Lord Grumble's castle, dungeon and throne room, with plates, levers, lifts, stone blocks, seesaws, rising water, cranks, mazes, mirrors, spikes, bees and a boss fight. Couch co-op, asymmetric teamwork game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -11,6 +11,8 @@ body{font:600 17px/1.35 Grandstander,"Trebuchet MS",sans-serif;color:#35193f;use
 #stage{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#2a1533}
 canvas{position:absolute;display:block}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button.pick{outline:4px solid #fff;outline-offset:2px}
+#padNote{position:absolute;right:16px;bottom:12px;background:#fff3dc;border-radius:14px;padding:8px 14px 5px;font-size:15px}
 button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -41,14 +43,15 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 h1{margin:0;font-size:clamp(38px,11vmin,92px);line-height:.95;font-weight:800;color:#35193f}
 #title p{margin:0;max-width:30em;font-size:clamp(14px,2.9vmin,20px)}
 #title .row{display:flex;gap:14px;align-items:center}#title .alt{background:#fff3dc;padding:12px 22px 9px;font-weight:800;font-size:clamp(16px,3.2vmin,22px)}
-#map{position:absolute;inset:0;background:#2a1533;color:#fff3dc;display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,2.4vmin,22px);padding:10px 4%}
+#map{position:absolute;inset:0;background:#2a1533;color:#fff3dc;display:flex;flex-direction:column;overflow-y:auto;gap:clamp(6px,2.4vmin,22px);padding:10px 4%}#map::before,#map::after{content:'';margin:auto}
+.short #rooms .out~section:not(.escape),.short #rooms .throne:not(:last-child){flex-basis:33.33%}.short #rooms section>div{gap:4px;padding-right:6px}.short #rooms small{font-size:11px}.short #rooms button{min-height:42px}.short #map h3{font-size:13px}
 #map header{display:flex;justify-content:space-between;align-items:center}#map .go{padding:7px 20px 4px;font-size:clamp(16px,3vmin,22px)}.short #map{gap:4px;padding-block:4px}.short #map h3{margin:0 0 3px}.short #rooms{gap:7px 0}.short #rooms button{min-height:44px;padding:3px 2px 1px;border-radius:12px}
 #map h2{margin:0;font-size:clamp(22px,5.4vmin,40px);line-height:1;font-weight:800}
 #map h3{margin:0 0 8px;font-size:clamp(14px,2.8vmin,20px);line-height:1.1}
 #rooms{display:flex;flex-wrap:wrap;gap:clamp(8px,2.2vmin,20px) 0}#rooms .out{flex:1 0 100%}
 #rooms section{flex:0 0 50%;display:flex;flex-direction:column}#rooms section>div{display:flex;gap:6px;padding-right:10px}
 #rooms button{flex:1;color:#35193f;background:#fff3dc;border-radius:16px;min-height:clamp(48px,11vmin,84px);padding:6px 2px 4px;font-size:clamp(16px,3.4vmin,24px);font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.4)}
-#rooms .out button{background:#a9dc7a}#rooms .hall button{background:#e7b5dd}#rooms .dark button{background:#86c9c4}#rooms .throne button{background:#ffd45c}
+#rooms .out button{background:#a9dc7a}#rooms .hall button{background:#e7b5dd}#rooms .dark button{background:#86c9c4}#rooms .throne button{background:#ffd45c}#rooms .escape button{background:#ff9c7a}#rooms .throne:not(:last-child){flex-basis:40%}#rooms .escape{flex:0 0 100%}#rooms .escape>div{display:grid;grid-template-columns:repeat(10,1fr)}#rooms .throne:not(:last-child){flex-basis:50%}#rooms .escape button:nth-child(10n){background:#e23a5f;color:#fff}
 #rooms small{display:block;font-size:13px;line-height:1.1}
 .go{background:#c22552;color:#fff;border-radius:18px;padding:12px 26px 9px;font-weight:800;font-size:clamp(18px,3.6vmin,26px);box-shadow:0 5px 0 #7d1238;align-self:flex-start}
 .card{position:absolute;inset:0;display:grid;place-items:center;background:rgba(42,21,51,.55)}
@@ -76,6 +79,7 @@ h1{margin:0;font-size:clamp(38px,11vmin,92px);line-height:.95;font-weight:800;co
   </div>
   <div id="hint" class="off"></div>
   <button id="menuBtn" aria-label="Menu" hidden><i></i></button>
+  <div id="padNote" hidden></div>
   <section id="title">
     <h1>Bram and Pip</h1>
     <p>Lord Grumble stole the stars and locked himself in his castle. <b>Bram</b> is the ladder, the weight, the sword and the shield. <b>Pip</b> climbs, squeezes and pulls the levers. Go get them back.</p>
@@ -99,17 +103,19 @@ const CFG={
   gravity:2000,
   big:{w:64,h:92,speed:165,shieldSpeed:95,step:48,swing:.28,reach:58},
   pip:{w:28,h:36,speed:230,jump:124,climb:240},
-  dartSpeed:330, slimeSpeed:55, liftSpeed:170, doorSpeed:4, liftWait:1.7
+  throwSpeed:1040,      /* how hard Bram throws Pip */
+  starsForTrap:60,     /* stars needed to trigger the second chapter */
+  orbSpeed:215, orbBack:470, dartSpeed:330, slimeSpeed:55, liftSpeed:170, doorSpeed:4, liftWait:1.7
 };
 const T=48,VW=24*T,VH=14*T,FLOOR=12*T,VIEW=13*T;let COLS=24,ROWS=14; /* rows shown above the controls */
-const COL={p:'#ff5470',q:'#ff9a3d',r:'#d98bff',a:'#2fe0c8',b:'#ffd93b',c:'#ffd93b',x:'#ffd93b',z:'#ffd93b',w:'#ff9a3d',s:'#4fa3ff'};
+const COL={p:'#ff5470',q:'#ff9a3d',r:'#d98bff',a:'#2fe0c8',b:'#ffd93b',c:'#ffd93b',x:'#ffd93b',z:'#ffd93b',w:'#ff9a3d',s:'#4fa3ff',d:'#7be05a'};
 
 /* ============ SECTIONS (units are tiles; floor is row 12 unless a section sets its own size) ============
    levels further down string sections together into bigger places
    solid [x,y,w,h]      plates only feel Bram: p,q      levers are Pip's: a,b,c   (time: seconds before it flips back)
    doors open on a letter (down:1 sinks into the floor)  rocks: Bram pushes them   sockets: a hole that wants a rock
    foes: slimes on the ground, fly:1 for bees and bats */
-const ZONES={out:'Outside the castle',hall:'The great halls',dark:'The dungeon',throne:'The throne tower'};
+const ZONES={out:'Outside the castle',hall:'The great halls',dark:'The dungeon',throne:'The throne tower',escape:'The long way up'};
 const SECTIONS=[
  {id:'boost',zone:'out',name:'Give me a boost',hint:'Pip: jump onto Bram’s head, then jump again to reach the ledge.',
   big:3,pip:[6,11],exit:[20.5,12],solid:[[10,8,5,2]],
@@ -225,6 +231,96 @@ const SECTIONS=[
   plates:[{x:6,id:'p'},{x:12,id:'q'},{x:18,id:'r'},{x:24,id:'s'}],
   doors:[{x:8,y:8,h:1,on:'p'},{x:14,y:8,h:1,on:'r'},{x:20,y:8,h:1,on:'q'},{x:22,y:6,h:1,on:'s'},{x:16,y:6,h:1,on:'p'},{x:10,y:6,h:1,on:'r'},{x:13,y:4,h:1,on:'q'},{x:21,y:4,h:1,on:'p'},{x:27,y:10,h:2,on:'a'}],
   levers:[{x:31,y:11,id:'a'}],stars:[[17,8],[13,6],[25,4]]},
+ /* throwing (chapter two only): Pip on Bram's head, hold the sword button, let go to throw */
+ {id:'throw1',hint:'Pip on Bram’s head. Bram: hold the sword button, watch the dots, let go!',
+  big:3,pip:[5,11],exit:[21.6,12],pits:[[9,7]],lifts:[{x:9,w:7,lo:FLOOR+60,hi:FLOOR,on:'a'}],levers:[{x:19,y:11,id:'a'}],stars:[[6,7.5],[12.5,6.5],[17,8.5]]},
+ {id:'throw2',hint:'Throw Pip up to the lever. She’ll send the lift down for Bram.',
+  big:3,pip:[5,11],exit:[20.5,6],solid:[[12,6,11,1]],lifts:[{x:10,w:2,lo:FLOOR-14,hi:6*T,on:'z',loop:'a'}],levers:[{x:15,y:5,id:'a'}],stars:[[8,6],[13.5,3.5],[18,10]]},
+ {id:'throw3',w:34,hint:'Over the wall she goes!',
+  big:3,pip:[5,11],exit:[31.5,12],solid:[[10,6,2,4],[21,6,3,1],[26,1,2,9]],doors:[{x:10.5,y:10,h:2,on:'a'},{x:26.5,y:10,h:2,on:'b'}],levers:[{x:14,y:11,id:'a'},{x:22,y:5,id:'b'}],
+  foes:[{x:29,a:28.2,b:30.4}],stars:[[8,5.5],[13,7],[22,3.5],[29.5,8.5]]},
+ {id:'throw4',w:34,hint:'Aim for the ledges over the water.',
+  big:3,pip:[5,11],exit:[31.3,12],solid:[[11,8,3,1],[23,7,3,1]],pits:[[8,6],[20,6]],
+  lifts:[{x:8,w:6,lo:FLOOR+60,hi:FLOOR,on:'a'},{x:20,w:6,lo:FLOOR+60,hi:FLOOR,on:'b'}],levers:[{x:11.5,y:7,id:'a'},{x:23.5,y:6,id:'b'}],stars:[[9.5,6],[17,8],[23.5,3.8],[28,9]]},
+ {id:'maze4',w:44,hint:'The biggest maze yet. Call out the colors!',
+  big:1,pip:[3,11],exit:[41.3,12],solid:[[5,1,32,9]],dig:[[5,8,30,1],[34,7,1,1],[7,6,28,1],[7,5,1,1],[7,4,30,1]],
+  plates:[{x:7,id:'p'},{x:15,id:'q'},{x:24,id:'r'},{x:32,id:'s'}],
+  doors:[{x:9,y:8,h:1,on:'q'},{x:17,y:8,h:1,on:'p'},{x:25,y:8,h:1,on:'r'},{x:31,y:8,h:1,on:'s'},{x:29,y:6,h:1,on:'r'},{x:22,y:6,h:1,on:'p'},{x:14,y:6,h:1,on:'q'},
+   {x:11,y:4,h:1,on:'s'},{x:19,y:4,h:1,on:'q'},{x:27,y:4,h:1,on:'p'},{x:33,y:4,h:1,on:'r'},{x:35,y:10,h:2,on:'a'}],levers:[{x:39,y:11,id:'a'}],stars:[[21,8],[18,6],[8.5,6],[23,4]]},
+ {id:'maze5',w:36,hint:'Now there’s a wheel in the mix. Crank it when Pip gets to an orange striped gate.',
+  big:1,pip:[3,11],exit:[33.3,12],solid:[[5,1,24,9]],dig:[[5,8,22,1],[26,7,1,1],[7,6,20,1],[7,5,1,1],[7,4,22,1]],cranks:[{x:15,id:'w',sink:7}],
+  plates:[{x:6,id:'p'},{x:11,id:'q'},{x:18,id:'r'},{x:24,id:'s'}],
+  doors:[{x:8,y:8,h:1,on:'s'},{x:14,y:8,h:1,on:'q'},{x:20,y:8,h:1,on:'z',crank:'w'},{x:22,y:6,h:1,on:'p'},{x:16,y:6,h:1,on:'r'},{x:10,y:6,h:1,on:'z',crank:'w'},{x:13,y:4,h:1,on:'q'},{x:21,y:4,h:1,on:'s'},{x:27,y:10,h:2,on:'a'}],
+  levers:[{x:31,y:11,id:'a'}],stars:[[17,8],[13,6],[25,4]]},
+ {id:'mirror9',hint:'Throw Pip up to the first mirror. Lift her to the second.',
+  big:3,pip:[5,11],exit:[21.6,12],solid:[[10,6,3,1],[18,1,2,9]],lamps:[{x:1,y:5,dir:1}],mirrors:[{x:13,y:5,k:1},{x:13,y:9,k:1}],gems:[{x:16,y:9,id:'a'}],doors:[{x:18.5,y:10,h:2,on:'a'}],stars:[[7,5.5],[11,3],[15.5,6]]},
+ {id:'climb2',w:26,h:46,floor:44,hint:'Four floors up. Every trick you know!',
+  big:2,pip:[4,43],exit:[21.5,12],solid:[[1,36,20,1],[23,13,2,31],[3,28,20,1],[1,20,20,1],[3,12,22,1],[13,39,4,1],[12,21,2,5],[6,13,11,5]],dig:[[6,16,11,1]],
+  lifts:[{x:21,w:2,lo:44*T-14,hi:36*T,on:'z',loop:'a'},{x:1,w:2,lo:36*T-14,hi:28*T,on:'z',loop:'b'},{x:21,w:2,lo:28*T-14,hi:20*T,on:'z',loop:'c'},{x:1,w:2,lo:20*T-14,hi:12*T,on:'z',loop:'d'}],
+  levers:[{x:15,y:38,id:'a'},{x:17,y:27,id:'c'},{x:4,y:19,id:'d'}],lamps:[{x:19,y:33,dir:-1}],mirrors:[{x:10,y:33,k:1}],gems:[{x:10,y:30,id:'b'}],
+  cranks:[{x:7,y:28,id:'w',sink:6}],plates:[{x:13,y:20,id:'p'},{x:7,y:20,id:'q'}],
+  doors:[{x:12.5,y:26,h:2,on:'c',crank:'w'},{x:14,y:16,h:1,on:'p'},{x:11,y:16,h:1,on:'q'},{x:8,y:16,h:1,on:'p'}],foes:[{x:14,a:10,b:17,y:12}],
+  stars:[[10,40],[18,41],[5,33],[15,32],[9,24],[19,25],[12,16],[13,9]]},
+
+ /* ---- throwing, continued ---- */
+ {id:'throw5',hint:'One lever behind you, one in front. Turn around and throw!',
+  big:3,pip:[5,11],exit:[22,12],solid:[[2,6,3,1],[13,6,3,1],[17,1,4,9]],doors:[{x:17.5,y:10,h:2,on:'a'},{x:19.5,y:10,h:2,on:'b'}],levers:[{x:3,y:5,id:'a'},{x:14,y:5,id:'b'}],stars:[[3,3.5],[8.5,6],[14,3.5]]},
+ {id:'throw6',w:30,hint:'Aim for the little island, then hop across.',
+  big:3,pip:[5,11],exit:[27.3,12],pits:[[8,12]],pillars:[13,14,17],lifts:[{x:8,w:12,lo:FLOOR+60,hi:FLOOR,on:'a'}],levers:[{x:23,y:11,id:'a'}],stars:[[10,6.5],[13.5,9],[17,8.5],[25,9]]},
+ {id:'throw7',w:30,hint:'Over the wall, then push the block all the way.',
+  big:3,pip:[5,11],exit:[27.5,12],solid:[[9,6,2,4],[23,1,2,9]],doors:[{x:9.5,y:10,h:2,on:'a'},{x:23.5,y:10,h:2,on:'d'}],levers:[{x:13,y:11,id:'a'}],rocks:[[15,10]],sockets:[{x:19,id:'d'}],stars:[[7.5,5.5],[12,6.5],[20,8.5],[26,9]]},
+ {id:'throw8',w:26,hint:'Throw Pip into the tunnel, then open the gates for her.',
+  big:3,pip:[5,11],exit:[23.6,12],solid:[[9,6,3,1],[12,1,8,8]],dig:[[12,5,7,1],[18,5,1,4]],plates:[{x:2,id:'p'},{x:7,id:'q'}],doors:[{x:14,y:5,h:1,on:'p'},{x:16,y:5,h:1,on:'q'},{x:15,y:9,h:3,on:'a'}],levers:[{x:21,y:11,id:'a'}],stars:[[10,3.5],[15,5],[18,7]]},
+ {id:'maze6',w:40,hint:'Red, orange, purple, blue. Shout it out!',big:1,pip:[3,11],exit:[37.3,12],solid:[[5,1,28,9]],dig:[[5,8,26,1],[30,7,1,1],[7,6,24,1],[7,5,1,1],[7,4,26,1]],
+  plates:[{x:7,id:'p'},{x:14,id:'q'},{x:21,id:'r'},{x:28,id:'s'}],doors:[{x:10,y:8,h:1,on:'r'},{x:18,y:8,h:1,on:'p'},{x:26,y:8,h:1,on:'s'},{x:24,y:6,h:1,on:'q'},{x:17,y:6,h:1,on:'r'},{x:11,y:6,h:1,on:'p'},{x:15,y:4,h:1,on:'s'},{x:22,y:4,h:1,on:'q'},{x:29,y:4,h:1,on:'p'},{x:31,y:10,h:2,on:'a'}],levers:[{x:35,y:11,id:'a'}],foes:[{x:12,a:9,b:20}],stars:[[20,8],[17,6],[21,4]]},
+ {id:'maze7',w:44,hint:'One last maze, and it has everything in it.',big:1,pip:[3,11],exit:[41.3,12],solid:[[5,1,32,9]],dig:[[5,8,30,1],[34,7,1,1],[7,6,28,1],[7,5,1,1],[7,4,30,1]],
+  plates:[{x:6,id:'p'},{x:12,id:'q'},{x:25,id:'r'},{x:32,id:'s'}],doors:[{x:9,y:8,h:1,on:'q'},{x:15,y:8,h:1,on:'s'},{x:21,y:8,h:1,on:'z',crank:'w'},{x:28,y:8,h:1,on:'p'},{x:29,y:6,h:1,on:'r'},{x:23,y:6,h:1,on:'z',crank:'w'},{x:17,y:6,h:1,on:'q'},{x:11,y:6,h:1,on:'s'},{x:13,y:4,h:1,on:'p'},{x:20,y:4,h:1,on:'r'},{x:26,y:4,h:1,on:'z',crank:'w'},{x:33,y:4,h:1,on:'q'},{x:35,y:10,h:2,on:'a'}],levers:[{x:39,y:11,id:'a'}],cranks:[{x:19,id:'w',sink:8}],stars:[[22,8],[19,6],[23,4]]},
+
+ {id:'mirror10',hint:'Three throws of light: down, along and up again.',
+  big:3,pip:[5,11],exit:[22.2,12],solid:[[9,7,2,1],[12,6,2,1],[15,5,2,1],[20,1,1,9]],lamps:[{x:1,y:5,dir:1}],mirrors:[{x:8,y:5,k:1},{x:8,y:9,k:0},{x:14,y:9,k:0},{x:14,y:3,k:0}],gems:[{x:18,y:3,id:'a'}],doors:[{x:20,y:10,h:2,on:'a'}],stars:[[10,4.5],[12,4],[16,2.5]]},
+ {id:'mirror11',hint:'Pip sets the mirrors up high. Then Bram catches the light on his shield.',
+  big:3,pip:[5,11],exit:[22.2,12],solid:[[9,6,2,1],[16,6,2,1],[20,1,1,9]],lamps:[{x:18,y:10,dir:-1}],mirrors:[{x:8,y:4,k:0,spot:1},{x:15,y:4,k:1}],gems:[{x:15,y:8,id:'a'}],doors:[{x:20,y:10,h:2,on:'a'}],stars:[[10,3],[17,3.5],[12.5,7]]},
+ /* ---- swatting: Bram's sword knocks glowing orbs back where they came from ---- */
+ {id:'swat1',hint:'Bram: swing when the glowing orb gets close. Knock it right back!',
+  big:3,pip:[1.5,11],exit:[21.5,12],solid:[[16,1,3,9]],spitters:[{x:16,y:10,h:2,every:3,shots:[24],hp:2,orb:1}],stars:[[6,7.8],[11,8],[20,8.5]]},
+ {id:'swat2',hint:'Pip: lift Bram up to the orbs. Bram: ring that bell!',
+  big:3,pip:[5,11],exit:[22.2,12],solid:[[19,1,2,9]],lifts:[{x:6,w:3,lo:FLOOR-14,hi:8*T,on:'a'}],levers:[{x:12,y:11,id:'a'}],spitters:[{x:18,y:6,h:1,every:3,shots:[24],hp:1,orb:1,hard:1,off:'b'}],bells:[{x:14,y:6,id:'b'}],doors:[{x:19.5,y:10,h:2,on:'b'}],stars:[[7.5,5],[11,8],[16,8.5]]},
+ {id:'swat3',hint:'Pip: turn the mirror, and keep your head down! Bram: knock the orb into it.',
+  big:3,pip:[5,11],exit:[22,12],solid:[[18,1,2,9]],mirrors:[{x:12,y:10,k:0}],spitters:[{x:18,y:10,h:2,every:3,shots:[24],hp:1,orb:1,hard:1,off:'b'}],bells:[{x:12,y:4,id:'b'}],stars:[[7,7.8],[15,8.5],[21,8.5]]},
+ {id:'swat4',hint:'The cracked wall will only break for an orb. Two mirrors will get it there.',
+  big:3,pip:[5,11],exit:[22.2,12],solid:[[10,6,9,1],[14,1,1,4],[19,1,2,9]],cracks:[[14,5,1,1]],mirrors:[{x:9,y:10,k:0},{x:9,y:5,k:0}],levers:[{x:17,y:5,id:'a'}],spitters:[{x:19,y:10,h:2,every:3,shots:[24],hp:1,orb:1,hard:1,off:'a'}],stars:[[6.5,6.5],[12,4],[16,3.5]]},
+ {id:'swat5',hint:'Pip’s lever holds the shutter open for a moment. Say when!',
+  big:5,pip:[7,11],exit:[22.2,12],solid:[[2,9,3,1],[11,1,1,9],[19,1,2,9]],levers:[{x:3,y:8,id:'a',time:7}],doors:[{x:11,y:10,h:2,on:'a'}],bells:[{x:15,y:10,id:'b'}],spitters:[{x:19,y:10,h:2,every:2.6,shots:[24],hp:1,orb:1,hard:1,off:'b'}],stars:[[3.5,6.5],[9,8],[13.5,8.5]]},
+ {id:'swat7',hint:'Two bells, one on each side. Turn the top mirror in between.',
+  big:3,pip:[5,11],exit:[22.2,12],solid:[[11,8,2,1],[19,1,2,9]],mirrors:[{x:10,y:10,k:0},{x:10,y:6,k:0}],bells:[{x:16,y:6,id:'a'},{x:4,y:6,id:'b'}],spitters:[{x:19,y:10,h:2,every:3,shots:[24],hp:1,orb:1,hard:1,off:'ab'}],stars:[[7,8],[12,5],[16,8.5]]},
+ {id:'swat8',w:36,hint:'Clear the whole hallway. Pip had better ride!',
+  big:2,pip:[4,11],exit:[33.5,12],solid:[[13,1,2,9],[28,1,2,9]],thorns:[[17,6]],spitters:[{x:13,y:10,h:2,every:2.6,shots:[24],hp:2,orb:1},{x:28,y:10,h:2,every:2,shots:[24],hp:3,orb:1}],foes:[{x:10,a:8,b:12.5},{x:26,a:24.3,b:27.5}],stars:[[7,8],[18,8],[22,8],[32,8.5]]},
+ {id:'mix1',hint:'A throw for the top mirror, a turn for the bottom one, then swing!',
+  big:3,pip:[5,11],exit:[22.2,12],solid:[[12,6,2,1],[19,1,2,9]],mirrors:[{x:11,y:10,k:0},{x:11,y:4,k:0}],bells:[{x:17,y:4,id:'b'}],spitters:[{x:19,y:10,h:2,every:3,shots:[24],hp:1,orb:1,hard:1,off:'b'}],foes:[{x:15,a:13.5,b:18}],stars:[[8,6.5],[13,3.5],[16,8]]},
+ {id:'mix2',w:32,hint:'Bram takes the hall, Pip takes the shelf. Bells open her doors, levers open his.',
+  big:2,pip:[4,11],exit:[29.5,12],solid:[[6,8,18,1],[11,1,1,5],[18,1,1,5],[25,1,1,8],[27,1,1,9]],bells:[{x:10,y:10,id:'a'},{x:21,y:10,id:'b'}],
+  spitters:[{x:13,y:9,h:3,every:2.8,shots:[72],hp:1,orb:1,hard:1,off:'a'},{x:25,y:9,h:3,every:2.8,shots:[72],hp:1,orb:1,hard:1,off:'b'}],
+  doors:[{x:11,y:6,h:2,on:'a'},{x:16,y:9,h:3,on:'c'},{x:18,y:6,h:2,on:'b'},{x:27,y:10,h:2,on:'d'}],levers:[{x:14,y:7,id:'c'},{x:21,y:7,id:'d'}],stars:[[8,5.5],[14.5,4.5],[18,10],[23,5.5]]},
+ {id:'mix3',w:28,hint:'Bram: stay on the plate to keep the shutter up, and swing from there.',
+  big:2,pip:[7,11],exit:[25.3,12],solid:[[10,1,1,9],[21,1,2,9]],plates:[{x:5,id:'p'}],doors:[{x:10,y:10,h:2,on:'p',or:'b'}],mirrors:[{x:15,y:10,k:0}],bells:[{x:15,y:3,id:'b'}],spitters:[{x:21,y:10,h:2,every:3.4,shots:[24],hp:1,orb:1,hard:1,off:'b'}],stars:[[6,7.5],[13,9],[18,9]]},
+ {id:'climb3',w:24,h:34,floor:32,hint:'Ring the bells all the way up the tower.',
+  big:2,pip:[4,31],exit:[21.5,16],solid:[[1,24,20,1],[3,16,20,1],[18,25,1,5],[4,17,1,5],[10,17,1,5],[14,19,3,1]],
+  lifts:[{x:21,w:2,lo:32*T-14,hi:24*T,on:'z',loop:'a'},{x:1,w:2,lo:24*T-14,hi:16*T,on:'z',loop:'b'}],mirrors:[{x:10,y:30,k:0}],bells:[{x:10,y:26,id:'a'},{x:7,y:22,id:'b'}],
+  spitters:[{x:18,y:30,h:2,every:3,shots:[24],hp:1,orb:1,hard:1,off:'a'},{x:4,y:22,h:2,every:2.6,shots:[24],hp:1,orb:1,hard:1,off:'b',dir:1}],
+  levers:[{x:15,y:18,id:'c',time:8}],doors:[{x:10,y:22,h:2,on:'c'}],foes:[{x:12,a:8,b:16,y:16}],stars:[[6,28],[14,28],[16,16.8],[12.5,21],[8,12.5],[17,13]]},
+ /* ---- the big three ---- */
+ /* ---- fights along the way, with the same moves the bosses need ---- */
+ {id:'fight1',hint:'Slime princes! Throw Pip at a crown, then Bram can hit him.',mobs:[{kind:'goo',hp:1,k:.7,x:12},{kind:'goo',hp:1,k:.7,x:17}],big:2,pip:[4,11],exit:[21.2,12],stars:[[6,7],[12,6],[18,7]]},
+ {id:'fight2',hint:'Three little princes. Pick your moment!',mobs:[{kind:'goo',hp:1,k:.6,x:10.5},{kind:'goo',hp:1,k:.7,x:14},{kind:'goo',hp:1,k:.8,x:17.5}],big:2,pip:[4,11],exit:[21.2,12],stars:[[6,7],[12,6],[18,7]]},
+ {id:'fight3',hint:'Orb bats! Bram: knock every orb right back.',mobs:[{kind:'bat',hp:1,k:.7,x:13,rally:1},{kind:'bat',hp:1,k:.7,x:18,rally:2}],big:2,pip:[4,11],exit:[21.2,12],stars:[[6,7],[12,8],[18,8.5]]},
+ {id:'fight4',hint:'One on the ground, one in the air. Throw and swing!',mobs:[{kind:'goo',hp:1,k:.75,x:13},{kind:'bat',hp:1,k:.75,x:18,rally:1}],big:2,pip:[4,11],exit:[21.2,12],stars:[[6,7],[12,6],[18,8.5]]},
+ {id:'fight5',hint:'Pip: pop that bubble. Bram: keep swinging!',mobs:[{kind:'bat',hp:2,k:.8,x:17,lev:1}],big:2,pip:[4,11],exit:[21.2,12],solid:[[5,9,3,1]],levers:[{x:6,y:8,id:'b',time:8}],foes:[{x:14,a:10,b:19}],stars:[[6,6],[12,8],[18,8.5]]},
+ {id:'goo',goo:3,hint:'He’s too bouncy to hit! Bram: throw Pip at his crown.',big:2,pip:[4,11],exit:[21.2,12],stars:[[6,7],[12,5],[18,6]]},
+ {id:'goo2',goo:2,hint:'The slime king is back. You know what to do!',big:2,pip:[4,11],exit:[21.2,12],stars:[[6,7],[12,5],[18,6]]},
+ {id:'bat',bat:3,hint:'Pip: your lever pops his bubble. Bram: knock the orb back at him!',big:2,pip:[4,11],exit:[21.2,12],solid:[[5,9,3,1]],levers:[{x:6,y:8,id:'b',time:8}],stars:[[6,6],[12,8],[18,8.5]]},
+ {id:'bat2',bat:2,hint:'Count Flap again! Pop the bubble, then knock it back.',big:2,pip:[4,11],exit:[21.2,12],solid:[[5,9,3,1]],levers:[{x:6,y:8,id:'b',time:8}],stars:[[6,6],[12,8],[18,8.5]]},
+ {id:'boss2',hint:'Glowing lever? Throw Pip up to it. Glowing orb? Knock it back!',boss:4,
+  big:2,pip:[5,11],exit:[21.2,12],solid:[[3,6,3,1],[13,6,3,1]],levers:[{x:4,y:5,id:'x',boss:1},{x:14,y:5,id:'x',boss:2}],stars:[[4,3.5],[9,7],[14,3.5]]},
  /* light: lamps shine, mirrors turn it (k:1 is /, k:0 is \\), gems want it, Bram's shield sends it up */
  {id:'mirror1',hint:'Pip can turn the mirror. Send the light to the crystal.',
   big:4,pip:[6,11],exit:[21.5,12],solid:[[8,9,4,1],[16,1,3,9]],lamps:[{x:1,y:8,dir:1}],mirrors:[{x:10,y:8,k:0}],gems:[{x:10,y:1,id:'a'}],
@@ -273,7 +369,7 @@ const SECTIONS=[
   foes:[{x:14,a:12.6,b:15.9,y:8},{x:15,a:12.5,b:16.5,y:14.6,fly:1},{x:14,a:11.5,b:16,y:34}],
   stars:[[6,5.5],[21,12],[14.5,13],[3,21],[15,23],[14,31]]},
  {id:'tower',w:26,h:34,floor:32,hint:'Bram lifts Pip. Then Pip lifts Bram. All the way up.',
-  big:1,pip:[5,31],exit:[21.5,8],solid:[[8,24,13,1],[23,1,2,31],[3,16,18,1],[3,8,22,1]],
+  big:1,pip:[5,31],exit:[21.5,8],solid:[[8,24,13,1],[23,9,2,23],[3,16,18,1],[3,8,22,1]],
   plates:[{x:3,id:'p'},{x:15,id:'q',y:24},{x:7,id:'r',y:16}],
   lifts:[{x:6,w:2,lo:32*T-14,hi:24*T,on:'p',loop:'a'},{x:21,w:2,lo:24*T-14,hi:16*T,on:'q',loop:'b'},{x:1,w:2,lo:16*T-14,hi:8*T,on:'r',loop:'c'}],
   levers:[{x:9,y:23,id:'a'},{x:19,y:15,id:'b'},{x:4,y:7,id:'c'}],
@@ -295,8 +391,40 @@ const ROOMS=[
  ['deep','dark','Bottom of the castle',['under','step','stones','dead'],5],
  ['drop','throne','The royal guard',['drop','guard']],['maze3','throne','Back and forth',['maze3']],['tower','throne','The tower climb',['tower']],
  ['mirrord','throne','The tower of light',['mirror8','mirror7']],['twin','throne','Two places at once',['twin']],
- ['boss','throne','Lord Grumble',['together','boss']]
-].map(([id,zone,name,sec,down])=>({id,zone,name,sec,down:down||0,boss:sec.includes('boss')}));
+ ['boss','throne','Lord Grumble',['together','boss']],
+ /* chapter two: from the bottom of the dungeon back up to daylight. Longer, not harder. */
+ ['fall','dark','The very bottom',['throw1','lights','throw2']],
+ ['toss','dark','Toss and catch',['throw4','dead','throw3']],
+ ['beams','dark','Light in the dark',['mirror9','mirror5','throw5']],
+ ['mine','dark','The flooded mine',['flood1','throw6','flood2']],
+ ['crawl','dark','Crawlspace',['maze1','throw8','fight1']],
+ ['gap','dark','Mind the gap',['throw6','ride','throw3','fight1']],
+ ['glow','dark','The glow caves',['mirror3','mirror10','mirror7']],
+ ['walls','dark','Wall after wall',['throw7','turns','fight2']],
+ ['shaft','dark','Up the shaft',['climb2','fight2']],
+ ['king','dark','The slime king',['together','goo']],
+ ['swat','hall','Hit it back',['swat1','crank1','swat2']],
+ ['bell','hall','Ring the bell',['swat5','updown','swat3','fight3']],
+ ['bigmaze','hall','The great maze',['maze4','swat1','maze5']],
+ ['angles','hall','Tricky angles',['swat4','mirror4','swat7']],
+ ['works','hall','Clockwork',['seesaw2','twin','fight3']],
+ ['lifts','hall','All the way up',['swat2','lift','fight4']],
+ ['hallway','hall','The long hallway',['gallery','swat8','fight3']],
+ ['reflect','hall','Mirror, mirror',['mirror11','swat3','mirror6']],
+ ['belfry','hall','The bell tower',['climb3','fight5']],
+ ['count','hall','Count Flap',['guard','bat']],
+ ['all','throne','Everything at once',['mix1','maze3','fight4']],
+ ['roof','throne','Over the rooftops',['drop','throw7','swat8','fight2']],
+ ['squeeze','throne','Tight squeeze',['maze6','mix2']],
+ ['spire','throne','The crooked spire',['tower','swat7','fight5']],
+ ['storm','throne','Stormy weather',['mirror8','flood2','mix3','fight4']],
+ ['split','throne','Split up',['twin','throw5','swat4','fight5']],
+ ['glass','throne','The glass tower',['mirror11','throw6','fight4']],
+ ['lastmaze','throne','The last maze',['maze7','mix3','step']],
+ ['climb','throne','The long climb',['climb2','climb3','fight4']],
+ ['last','throne','Grumble’s last stand',['goo2','bat2','boss2']]
+].map(([id,zone,name,sec,down],i)=>({id,zone,name,sec,down:down||0,act:i>30?2:1}));
+const ACT2=ROOMS.findIndex(q=>q.act===2);
 
 /* ============ helpers ============ */
 const $=i=>document.getElementById(i),cv=$('c');let g=cv.getContext('2d');
@@ -329,7 +457,7 @@ function load(n){
   COLS=ox;ROWS=Math.max(...secs.map(q=>q.oy+q.h));
   const grid=[];for(let y=0;y<ROWS;y++)grid[y]=Array(COLS).fill(1);
   const B=CFG.big,P=CFG.pip;
-  G={ghosts:[],R,grid,secs,cur:0,t:0,sig:{},parts:[],darts:[],won:0,hintT:7,doors:[],plates:[],levers:[],seesaws:[],floods:[],cranks:[],mirrors:[],lamps:[],gems:[],rays:[],crates:[],spit:[],slimes:[],rocks:[],sockets:[],pits:[],lifts:[],stars:[],thorns:[],cps:[],boss:null,castle:null};
+  G={ghosts:[],R,grid,secs,cur:0,t:0,sig:{},parts:[],darts:[],won:0,hintT:7,doors:[],plates:[],levers:[],seesaws:[],floods:[],cranks:[],mirrors:[],lamps:[],gems:[],rays:[],crates:[],spit:[],slimes:[],rocks:[],sockets:[],pits:[],lifts:[],stars:[],thorns:[],cps:[],boss:null,castle:null,orbs:[],bells:[],minis:[]};
   for(const q of secs){const d=q.d,X=q.ox,Y=q.oy,id=k=>k&&k+(q.i||''),f=q.i,fl=q.fl;
     const fill=(x,y,w,h,v)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)grid[Y+j][X+i]=v};
     fill(0,0,q.w,fl,2);fill(1,1,q.w-2,fl-1,0);
@@ -339,26 +467,30 @@ function load(n){
     for(const k of d.sockets||[]){const y=k.y||fl;fill(k.x,y,2,2,0);G.sockets.push({x:(X+k.x)*T,y:(Y+y)*T,w:2*T,id:id(k.id),full:0,s:f})}
     for(const k of d.solid||[])fill(...k,1);
     for(const k of d.dig||[])fill(...k,0);
-    for(const k of d.seesaws||[])G.seesaws.push({x:(X+k.x)*T,w:k.w*T,y:(Y+(k.y||fl))*T,tip:k.s,go:k.s,up:k.up,s:f});
+    for(const k of d.seesaws||[])G.seesaws.push({x:(X+k.x)*T,w:k.w*T,y:(Y+(k.y||fl))*T,tip:k.s,go:k.s,home:k.s,idle:0,up:k.up,s:f});
     for(const k of d.floods||[])G.floods.push({x:(X+k.x)*T,w:k.w*T,y:(Y+k.lo)*T,hi:(Y+k.hi)*T,end:(Y+k.end)*T,on:id(k.on),wait:1.3,dy:0,s:f});
     for(const k of d.cranks||[])G.cranks.push({x:(X+k.x+.5)*T,y:(Y+(k.y||fl))*T,id:id(k.id),k:0,sink:k.sink,held:0,s:f});
     for(const k of d.mirrors||[])G.mirrors.push({x:(X+k.x+.5)*T,y:(Y+k.y+.5)*T,k:k.k,spot:k.spot&&(Y+fl)*T,s:f});
     for(const k of d.lamps||[])G.lamps.push({x:(X+k.x+.5)*T,y:(Y+k.y+.5)*T,dir:k.dir,s:f});
     for(const k of d.gems||[])G.gems.push({x:(X+k.x+.5)*T,y:(Y+k.y+.5)*T,id:id(k.id),lit:0,on:0,spot:k.spot&&(Y+fl)*T,s:f});
     const box=(x,y,w,h,o)=>({x:(X+x)*T,y:(Y+y)*T,w:w*T,h:h*T,s:f,...o});
-    for(const o of d.doors||[])G.doors.push(box(o.x+.15,o.y,.7,o.h,{on:id(o.on),crank:id(o.crank),full:o.h*T,open:0,down:o.down,y0:(Y+o.y)*T}));
+    for(const o of d.doors||[])G.doors.push(box(o.x+.15,o.y,.7,o.h,{on:id(o.on),or:id(o.or),crank:id(o.crank),full:o.h*T,open:0,down:o.down,y0:(Y+o.y)*T}));
     for(const p of d.plates||[])G.plates.push({x:(X+p.x)*T,y:(Y+(p.y||fl))*T,w:2*T,id:id(p.id),d:0,s:f});
     for(const l of d.levers||[])G.levers.push({x:(X+l.x+.5)*T,y:(Y+l.y+1)*T,id:id(l.id),k:0,on:0,time:l.time,left:0,boss:l.boss,s:f});
     for(const c of d.crates||[])G.crates.push(box(...c,{hp:2,hit:0}));
-    for(const o of d.spitters||[])G.spit.push({...o,x:(X+o.x)*T,y:(Y+o.y)*T,w:T,h:o.h*T,t:o.every*.6,hit:0,puff:0,s:f});
+    for(const c of d.cracks||[])G.crates.push(box(...c,{hp:1,hit:0,crack:1}));
+    for(const k of d.bells||[])G.bells.push({x:(X+k.x+.5)*T,y:(Y+k.y+.5)*T,id:id(k.id),on:0,ring:0,s:f});
+    const mobs=d.mobs||[d.goo&&{kind:'goo',hp:d.goo},d.bat&&{kind:'bat',hp:d.bat,lev:1}].filter(Boolean);for(const{kind,hp,k=1,x=15,lev,rally}of mobs){const w=(kind==='goo'?124:96)*k,h=(kind==='goo'?100:80)*k;G.minis.push({kind,hp,max:hp,k,lev,rally,big:!d.mobs,w,h,ox:X,oy:Y,fy:(Y+fl)*T,x:(X+x)*T,hx:x,y:kind==='goo'?(Y+fl)*T-h:(Y+5)*T,vx:0,vy:0,t:2+x*.07,dir:-1,daze:0,hurt:0,ha:0,gone:0,sq:0,lever:id('b'),s:f})}
+    if(mobs.length&&f<secs.length-1)G.doors.push(box(22.2,fl-3,.7,3,{on:id('m'),full:3*T,open:0,y0:(Y+fl-3)*T}));
+    for(const o of d.spitters||[])G.spit.push({...o,off:o.off&&[...o.off].map(id),x:(X+o.x)*T,y:(Y+o.y)*T,w:T,h:o.h*T,t:o.every*.6,hit:0,puff:0,s:f});
     for(const o of d.foes||[])G.slimes.push({...foe({...o,x:o.x+X,a:o.a+X,b:o.b+X,y:(o.y||fl)+Y}),s:f});
     for(const k of d.rocks||[])G.rocks.push({x:(X+k[0])*T+3,y:(Y+k[1])*T,w:90,h:96,vy:0,ground:1,roll:0,s:f});
     for(const l of d.lifts||[])G.lifts.push({...l,on:id(l.on),loop:id(l.loop),park:id(l.park),x:(X+l.x)*T,w:l.w*T,lo:l.lo+Y*T,hi:l.hi+Y*T,y:l.lo+Y*T,br:l.lo===FLOOR+60,dy:0,wait:0,dir:-1,s:f});
     for(const k of d.stars)G.stars.push({x:(X+k[0]+.5)*T,y:(Y+k[1]+.5)*T,got:0,s:f});
     for(const t of d.thorns||[])G.thorns.push({x:(X+t[0])*T,y:(Y+(t[2]||fl))*T-26,w:t[1]*T,h:26});
     if(d.cp)G.cps.push({x:(X+d.cp)*T,y:(Y+fl)*T});
-    if(d.boss&&f)G.doors.push({...box(.15,fl-3,.7,3,{trap:1,on:'z',full:3*T,y0:(Y+fl-3)*T}),h:0,open:1});
-    if(d.boss)G.boss={ox:X,oy:Y,fy:(Y+fl)*T,x:(X+18)*T,y:(Y+fl)*T-150,w:100,h:150,hp:3,daze:0,t:3.5,drop:0,hurt:0,ha:0,gone:0,s:f};
+    if((d.boss||d.goo||d.bat||d.mobs)&&f)G.doors.push({...box(.15,fl-3,.7,3,{trap:1,on:'z',full:3*T,y0:(Y+fl-3)*T}),h:0,open:1});
+    if(d.boss)G.boss={ox:X,oy:Y,fy:(Y+fl)*T,x:(X+18)*T,y:(Y+fl)*T-150,w:100,h:150,hp:d.boss===1?3:d.boss,max:d.boss===1?3:d.boss,daze:0,t:3.5,drop:0,hurt:0,ha:0,gone:0,s:f};
     q.bx=(X+d.big)*T+4;q.by=(Y+q.en)*T-B.h;q.px=(X+d.pip[0])*T+10;q.py=(Y+d.pip[1]+1)*T-P.h}
   /* open the way from one section to the next */
   for(let i=1;i<secs.length;i++){const p=secs[i-1],y=p.oy+p.d.exit[1],x=secs[i].ox;for(let j=y-3;j<y;j++)grid[j][x-1]=grid[j][x]=0}
@@ -374,7 +506,9 @@ const cam={x:0,y:0,z:0};
 function aim(k){const B=G.big,P=G.pip,LW=COLS*T,LH=(ROWS-1)*T,dx=Math.abs(mid(B)-mid(P)),dy=Math.abs(B.y-P.y);
   const z=Math.max(.5,Math.min(1,VW/(dx+10*T),VIEW/(dy+8.6*T))),q=cam.z||z,nz=q+(z-q)*k,w=VW/nz,h=VIEW/nz;
   const fit=(c,v,L)=>v>=L?(L-v)/2:Math.max(0,Math.min(L-v,c-v/2));
-  const x=fit((mid(B)+mid(P))/2,w,LW),y=fit((B.y+B.h+P.y+P.h)/2-2.2*T,h,LH);
+  let x=fit((mid(B)+mid(P))/2,w,LW);const y=fit((B.y+B.h+P.y+P.h)/2-2.2*T,h,LH);
+  const q0=G.secs[G.cur],fight=q0&&(G.minis.some(m=>m.s===G.cur&&m.hp>0)||G.boss&&G.boss.max>3&&G.boss.s===G.cur&&G.boss.hp>0)&&Math.min(B.x,P.x)>q0.ox*T;   /* keep the whole fight on screen */
+  if(fight)x=fit((q0.ox+q0.w/2)*T,w,LW);
   if(!cam.z||k===1){cam.x=x;cam.y=y}else{const cx=cam.x+VW/q/2-w/2,cy=cam.y+VIEW/q/2-h/2;cam.x=cx+(x-cx)*k;cam.y=cy+(y-cy)*k;
     cam.x=w>=LW?(LW-w)/2:Math.max(0,Math.min(LW-w,cam.x));cam.y=h>=LH?(LH-h)/2:Math.max(0,Math.min(LH-h,cam.y))}
   cam.z=nz}
@@ -446,13 +580,57 @@ function shine(dt){G.rays=[];const B=G.big;
     pts.push([x,y]);G.rays.push(pts)}
   for(const q of G.gems)if(!q.on)q.lit=Math.max(0,q.lit-dt)}
 const canPull=l=>!l.on&&Math.abs(mid(G.pip)-l.x)<46&&Math.abs(G.pip.y+G.pip.h-l.y)<40&&(!l.boss||bossLever(l));
+/* ============ orbs: they drift at Bram, his sword sends them back ============ */
+function orb(from,x,y,rally){const B=G.big,a=Math.atan2(B.y+44-y,mid(B)-x),v=CFG.orbSpeed;G.orbs.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,back:0,from,rally,s:from.s})}
+const bubble=m=>m.kind==='bat'&&m.lev&&!on(m.lever);
+function orbStep(dt){const B=G.big,P=G.pip;
+  for(const k of G.bells)k.ring-=dt;
+  for(const s of G.spit)if(s.off&&s.hp>0&&s.off.every(on)){s.hp=0;S.smash();puff(mid(s),s.y+s.h/2,'#9b6fb0',24,220);s.h=0;G.orbs=G.orbs.filter(o=>o.s!==s.s||o.src!==s)}
+  const hitBox=B.swing>.06?{x:B.face>0?B.x+B.w/2:B.x+B.w/2-112,y:B.y-16,w:112,h:B.h+20}:null;
+  G.orbs=G.orbs.filter(o=>{o.age=(o.age||0)+dt;if(o.age>9)return false;
+    if(!o.back&&hitBox&&over(hitBox,{x:o.x-12,y:o.y-12,w:24,h:24})){o.back=1;o.last=null;S.ping();puff(o.x,o.y,'#fff6d8',14,200);
+      if(o.from){const m=o.from,a=Math.atan2(m.y+m.h/2-o.y,mid(m)-o.x);o.vx=Math.cos(a)*CFG.orbBack;o.vy=Math.sin(a)*CFG.orbBack}else{o.vx=B.face*CFG.orbBack;o.vy=0}}
+    for(let n=0;n<4;n++){const px=o.x,py=o.y;o.x+=o.vx*dt/4;o.y+=o.vy*dt/4;const b={x:o.x-11,y:o.y-11,w:22,h:22};
+      if(o.back){
+        if(o.from){const m=o.from;if(m.hp<=0)return false;if(over(b,m)){
+            if(m.kind&&bubble(m)){S.ping();puff(o.x,o.y,'#9fe8ff',16,200);return false}
+            if(--o.rally>0){o.back=0;m.hurt=0;m.ha=.5;S.swing();const a=Math.atan2(B.y+44-o.y,mid(B)-o.x);o.vx=Math.cos(a)*CFG.orbSpeed*1.15;o.vy=Math.sin(a)*CFG.orbSpeed*1.15;puff(o.x,o.y,'#d98bff',12,180);o.x+=o.vx*.12;o.y+=o.vy*.12;break}
+            puff(o.x,o.y,'#ffe26b',26,260);S.smash();if(m.kind)miniHurt(m);else{m.daze=8;m.drop=0}return false}continue}
+        const dx=Math.sign(o.vx),dy=Math.sign(o.vy),m=G.mirrors.find(m=>m!==o.last&&(dx?Math.abs(py-m.y)<20&&(m.x-px)*(m.x-o.x)<=0:Math.abs(px-m.x)<20&&(m.y-py)*(m.y-o.y)<=0));
+        if(m){const v=CFG.orbBack,[nx,ny]=m.k?[-dy,-dx]:[dy,dx];o.x=m.x;o.y=m.y;o.vx=nx*v;o.vy=ny*v;o.last=m;S.ping();puff(o.x,o.y,'#d9f4ff',8);continue}
+        const k=G.bells.find(k=>Math.hypot(k.x-o.x,k.y-o.y)<32);if(k){k.ring=1;if(!k.on){k.on=1;S.star();S.lever()}puff(k.x,k.y,'#ffe26b',20,220);return false}
+        const c=G.crates.find(c=>c.crack&&c.hp>0&&over(c,b));if(c){c.hp=0;S.smash();puff(mid(c),c.y+c.h/2,'#cdb8dc',26,240);c.h=0;return false}
+        const q=G.spit.find(q=>q.orb&&q.hp>0&&over({x:q.x-20,y:q.y,w:q.w+40,h:q.h},b));if(q){if(q.hard){S.ping();puff(o.x,o.y,'#d98bff',10);return false}q.hp--;q.hit=.25;S.smash();puff(o.x,o.y,'#d98bff',18,220);if(q.hp<=0){puff(mid(q),q.y+q.h/2,'#9b6fb0',26,240);q.h=0}return false}
+        const z=G.slimes.find(z=>over(z,b));if(z){G.slimes=G.slimes.filter(q=>q!==z);S.smash();puff(mid(z),z.y+16,'#ff6f91',18,200)}}
+      else{if(over(b,{x:B.x+10,y:B.y+6,w:B.w-20,h:B.h-6})){const f=Math.sign(o.x-mid(B))||1;if((B.shield||B.aim>.2)&&B.face===f){S.ping();puff(o.x,o.y,'#fff3dc',8)}else if(B.safe<=0){B.vx=-f*210;B.stun=.4;S.oops();puff(o.x,o.y,'#d98bff',14)}return false}
+        if(over(b,P)&&P.safe<=0){lose(P);return false}}
+      if(hit(o.x-8,o.y-8,16,16)&&!(o.from&&o.back)){puff(o.x,o.y,'#d98bff',10);return false}}
+    return true})}
+/* ============ the two smaller bosses ============ */
+function miniHurt(m){const B=G.big,s=m.s;m.hp--;m.hurt=.5;m.daze=0;m.t=1.6;G.orbs=G.orbs.filter(o=>o.from!==m);for(const l of G.levers)if(l.id===m.lever&&m.kind==='bat'){l.on=0}
+  if(m.hp<=0){S.win();puff(mid(m),m.y+m.h/2,m.kind==='goo'?'#ff6f91':'#9b6fd0',50,320);if(m.big)G.slimes=G.slimes.filter(q=>q.s!==s);return}
+  m.ha=1;S.laugh();const X=m.ox,Y=m.oy;
+  if(m.kind==='goo'){B.vx=-330;B.stun=.4;if(m.hp<m.max)G.slimes.push({...foe({x:X+13,a:X+9,b:X+19,y:Y+12}),s})}
+  else if(m.hp===1&&m.big)G.slimes.push({...foe({x:X+14,a:X+9,b:X+19,y:Y+11,fly:1}),s})}
+function miniStep(m,dt){const B=G.big,P=G.pip,X=m.ox*T;m.hurt-=dt;m.ha-=dt;m.sq*=.86;if(m.hp<=0){m.gone+=dt;if(m.y<m.fy-m.h)m.y=Math.min(m.fy-m.h,m.y+500*dt);return}
+  if(G.cur<m.s||G.won)return;
+  if(m.kind==='goo'){const floor=m.fy-m.h;
+    if(m.daze>0){m.daze-=dt;m.y=Math.min(floor,m.y+600*dt);if(m.daze<=0){m.t=.6;m.ha=.8;S.laugh()}return}
+    if(m.y<floor||m.vy<0){m.vy+=1500*dt;m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.x<X+9*T){m.x=X+9*T;m.dir=1;m.vx=0}if(m.x+m.w>X+20*T){m.x=X+20*T-m.w;m.dir=-1;m.vx=0}if(m.y>=floor){m.y=floor;m.vy=0;m.sq=1;S.smash();puff(mid(m),m.fy,'#ff9bb0',14,160)}}
+    else if((m.t-=dt)<=0){m.t=[0,.8,1.1,1.5][m.hp]+.4;m.vy=-560*Math.sqrt(m.k);m.vx=m.dir*(150+(3-m.hp)*25);if(Math.random()<.3)m.dir*=-1;S.jump()}
+    if(over(P,{x:m.x+14,y:m.y+6,w:m.w-28,h:m.h-6})){
+      if(P.toss){m.daze=7;m.vx=0;m.vy=0;m.sq=1.4;P.vy=-430;P.drift=-130*Math.sign(P.drift||1);P.toss=1;P.safe=1;P.y=Math.min(P.y,m.y-P.h+4);S.smash();S.star();puff(mid(m),m.y,'#ffe26b',30,280)}else lose(P)}
+    if(over(B,m)&&B.stun<=0){const f=Math.sign(mid(B)-mid(m))||-1;B.vx=f*300;B.stun=.4;S.oops()}}
+  else{const t=G.t;m.x+=(X+((m.big?16.5:m.hx)+1.6*Math.sin(t*.8+m.hx))*T-m.x)*Math.min(1,dt*3);m.y+=((m.oy+5.4+1.5*Math.sin(t*1.3))*T-m.y)*Math.min(1,dt*3);
+    if(!G.orbs.some(o=>o.from===m)&&(m.t-=dt)<=0){m.t=1.5;S.swing();orb(m,m.x+10,m.y+m.h/2,m.rally||m.max-m.hp+1)}}}
+function miniHit(s){for(const m of G.minis)if(m.hp>0&&over(s,m)){if(m.kind==='goo'&&m.daze>0){S.smash();puff(m.x+20,m.y+40,'#ff9bb0',26,260);miniHurt(m)}else S.ping()}}
 /* ============ Lord Grumble: chandelier makes him dizzy, then one sword hit. Three times. ============ */
-const bossLever=l=>{const b=G.boss;return b&&b.hp>0&&b.daze<=0&&!b.drop&&l.boss===(b.hp===2?2:1)};
+const bossLever=l=>{const b=G.boss;return b&&b.hp>0&&b.daze<=0&&!b.drop&&l.boss===(b.max>3?b.hp===4?1:b.hp===2?2:0:b.hp===2?2:1)};
 function bossStep(dt){const b=G.boss,B=G.big,P=G.pip;b.hurt-=dt;b.ha-=dt;
   if(b.hp<=0){b.gone+=dt;return}if(G.cur<b.s)return;
   if(b.drop){b.drop+=dt;if(b.drop>.45&&b.daze<=0){b.daze=8;b.drop=0;b.lamp=1;S.smash();puff(mid(b),b.y,'#ffe26b',26,260)}}
   else if(b.daze>0){b.daze-=dt;if(b.daze<=0)bossUp()}
-  else{b.t-=dt;if(b.t<=0&&!G.won){b.t=[0,1.7,2,2.4][b.hp];S.swing();for(const y of[b.fy-72,b.fy-22])G.darts.push({s:b.s,x:b.x-26,y,w:26,h:8})}
+  else{b.t-=dt;if(b.t<=0&&!G.won){b.t=[0,1.7,2,2.4,2.6][b.hp];S.swing();if(b.max>3&&b.hp%2){b.t=4.2;orb(b,b.x-10,b.y+60,b.hp===1?2:1)}else for(const y of[b.fy-72,b.fy-22])G.darts.push({s:b.s,x:b.x-26,y,w:26,h:8})}
     if(over(b,P))lose(P);if(over(b,B)&&B.stun<=0){B.vx=-260;B.stun=.4;S.oops()}}}
 function bossUp(){const b=G.boss;b.ha=1.2;b.daze=0;b.lamp=0;b.t=1.8;for(const l of G.levers)l.on=0;S.laugh()}
 function bossHit(s){const b=G.boss,B=G.big;if(b.hp<=0||!over(s,b))return;
@@ -475,9 +653,9 @@ function step(dt){
   for(const l of G.levers){l.k+=((l.on?1:0)-l.k)*Math.min(1,dt*14);
     if(l.on&&l.time&&!G.won){const a=Math.ceil(l.left);l.left-=dt;if(Math.ceil(l.left)<a)S.tick();if(l.left<=0){l.on=0;S.lever()}}}
   for(const c of G.cranks){c.k=Math.max(0,Math.min(1,c.k+(c.held?dt/1.5:-dt/c.sink)));if(c.held&&Math.floor(G.t*7)!==Math.floor((G.t-dt)*7)&&c.k<1)S.tick()}
-  for(const o of G.seesaws){let q=0;for(const[b,w]of[[B,5],[P,1]])if(b.ride===o)q+=w*lean(o,mid(b));if(Math.abs(q)>.15)o.go=Math.sign(q);o.tip+=Math.sign(o.go-o.tip)*Math.min(Math.abs(o.go-o.tip),dt*9)}
-  G.sig={};for(const k of G.gems)if(k.on)G.sig[k.id]=1;for(const p of G.plates)if(p.d)G.sig[p.id]=1;for(const l of G.levers)if(l.on)G.sig[l.id]=1;for(const k of G.sockets)if(k.full)G.sig[k.id]=1;
-  for(const d of G.doors){let want=on(d.on)?1:0;const o=d.open;
+  for(const o of G.seesaws){let q=0;for(const[b,w]of[[B,5],[P,1]])if(b.ride===o)q+=w*lean(o,mid(b));if(Math.abs(q)>.15)o.go=Math.sign(q);o.idle=B.ride===o||P.ride===o?0:o.idle+dt;if(o.idle>1.2)o.go=o.home;o.tip+=Math.sign(o.go-o.tip)*Math.min(Math.abs(o.go-o.tip),dt*9)}
+  G.sig={};for(const k of G.gems)if(k.on)G.sig[k.id]=1;for(const p of G.plates)if(p.d)G.sig[p.id]=1;for(const l of G.levers)if(l.on)G.sig[l.id]=1;for(const k of G.sockets)if(k.full)G.sig[k.id]=1;for(const k of G.bells)if(k.on)G.sig[k.id]=1;for(const m of G.minis)if(G.minis.every(q=>q.s!==m.s||q.hp<=0&&q.gone>.8))G.sig['m'+(m.s||'')]=1;
+  for(const d of G.doors){let want=on(d.on)||d.or&&on(d.or)?1:0;const o=d.open;
     if(d.trap){if(!d.shut&&G.cur>=d.s&&B.x>d.x+d.w+3&&P.x>d.x+d.w+3){d.shut=1;S.smash();S.laugh()}want=d.shut?0:1}
     if(d.crank&&!want){want=G.cranks.find(c=>c.id===d.crank).k;if(B.x>d.x+d.w&&P.x<d.x)want=Math.max(want,.4)}   /* never strand Pip */
     d.open+=Math.sign(want-d.open)*Math.min(Math.abs(want-d.open),CFG.doorSpeed*dt*T*2/d.full*1.2);
@@ -498,21 +676,28 @@ function step(dt){
   const wheel=B.ground&&B.stun<=0&&G.cranks.find(c=>Math.abs(mid(B)-c.x)<64&&Math.abs(B.y+B.h-c.y)<6);for(const c of G.cranks)c.held=0;
   B.wheel=wheel&&i0.a?1:0;if(B.wheel){wheel.held=1;B.vx=0;dir=0;B.shield=0}
   const rode=B.ride;
-  if(!wheel&&PRESS[0].a&&B.cool<=0&&B.stun<=0&&!G.won){B.swing=CFG.big.swing;B.cool=.36;B.did=0;S.swing()}
+  /* throw: a quick tap still swings, holding swings the aim back and forth */
+  const carry=G.R.act===2&&P.ride===B&&P.ground&&!wheel&&B.ground&&B.stun<=0&&!G.won;let swing=!carry&&PRESS[0].a;
+  if(!carry)B.aim=0;else if(PRESS[0].a)B.aim=.001;
+  else if(B.aim>0){
+    if(i0.a){B.aim+=dt;B.ang=47-32*Math.cos((B.aim-.2)*2.3);if(B.aim>.2){B.vx=0;dir=0}}
+    else{if(B.aim>.2){const a=B.ang*Math.PI/180,v=CFG.throwSpeed;P.vy=-v*Math.sin(a);P.drift=v*Math.cos(a)*B.face;P.toss=1;P.face=B.face;P.ride=null;P.ground=0;P.coyote=P.buf=0;P.jumping=0;P.y-=4;B.swing=CFG.big.swing;B.did=1;B.cool=.36;S.swing();S.jump();puff(mid(P),P.y+P.h,'#fff3dc',10)}
+      else swing=1;B.aim=0}}
+  if(!wheel&&swing&&B.cool<=0&&B.stun<=0&&!G.won){B.swing=CFG.big.swing;B.cool=.36;B.did=0;S.swing()}
   moveX(B,B.vx*dt,CFG.big.step);const feet=B.y;fall(B,dt);
   if(B.ride&&B.ride!==rode&&G.seesaws.includes(B.ride)){const o=B.ride;B.off+=Math.max(0,feet-B.y);
     if(P.ride===o&&lean(o,mid(P))*lean(o,mid(B))<0&&Math.abs(lean(o,mid(P)))>.3){P.vy=-Math.sqrt(2*CFG.gravity*o.up*T);P.ride=null;P.ground=0;P.coyote=0;P.jumping=0;P.fly=1;P.y-=3;S.smash();S.jump();puff(mid(P),P.y+P.h,'#fff3dc',14)}}
   B.off*=Math.pow(.0008,dt);if(dir&&B.ground)B.walk+=dt*(B.shield?6:9);
   if(B.swing>0&&B.swing<CFG.big.swing*.65&&!B.did){B.did=1;
     const s={x:B.face>0?B.x+B.w-20:B.x-CFG.big.reach+20,y:B.y+6,w:CFG.big.reach,h:B.h-8};
-    for(const c of G.crates)if(c.hp>0&&over(s,c)){c.hp--;c.hit=.2;S.smash();puff(B.face>0?c.x+10:c.x+c.w-10,c.y+c.h/2,'#c98a55',8);if(c.hp<=0){puff(mid(c),c.y+c.h/2,'#c98a55',22,220);c.h=0}}
-    for(const c of G.spit)if(!c.fixed&&c.hp>0&&over(s,c)){c.hp--;c.hit=.2;S.smash();if(c.hp<=0){puff(mid(c),c.y+c.h/2,'#9b6fb0',24,220);c.h=0}}
+    for(const c of G.crates)if(c.hp>0&&over(s,c)){if(c.crack){S.ping();c.hit=.2;continue}c.hp--;c.hit=.2;S.smash();puff(B.face>0?c.x+10:c.x+c.w-10,c.y+c.h/2,'#c98a55',8);if(c.hp<=0){puff(mid(c),c.y+c.h/2,'#c98a55',22,220);c.h=0}}
+    for(const c of G.spit)if(!c.fixed&&!c.orb&&c.hp>0&&over(s,c)){c.hp--;c.hit=.2;S.smash();if(c.hp<=0){puff(mid(c),c.y+c.h/2,'#9b6fb0',24,220);c.h=0}}
     G.slimes=G.slimes.filter(m=>{if(!over(s,m))return true;S.smash();puff(mid(m),m.y+16,m.fly?'#ffd45c':'#ff6f91',18,200);return false});
-    if(G.boss)bossHit(s)}
+    if(G.boss)bossHit(s);miniHit(s)}
   /* Pip */
   P.safe-=dt;P.coyote-=dt;P.buf-=dt;
   if(P.ride===B){moveX(P,B.x-bx)}
-  dir=(i1.r?1:0)-(i1.l?1:0);P.vx=dir?dir*CFG.pip.speed:P.ground?0:P.drift||0;if(dir)P.face=dir;
+  dir=(i1.r?1:0)-(i1.l?1:0);if(P.ground)P.toss=0;P.vx=P.toss?P.drift+dir*80:dir?dir*CFG.pip.speed:P.ground?0:P.drift||0;if(dir)P.face=dir;
   if(P.ground)P.coyote=.09;
   if(PRESS[1].b)P.buf=.12;
   if(P.buf>0&&P.coyote>0&&!G.won){P.vy=-Math.sqrt(2*CFG.gravity*CFG.pip.jump);P.buf=P.coyote=0;P.drift=P.ride===B?(B.x-bx)/dt:0;P.ride=null;P.ground=0;P.jumping=1;S.jump()}
@@ -520,7 +705,7 @@ function step(dt){
   if(P.vy>=0)P.jumping=0;
   P.climb=0;
   if(i1.b&&!P.ride&&!P.ground&&over(P,B)&&P.vy>-CFG.pip.climb&&P.y+P.h>B.y+2){P.climb=1;P.vy=-CFG.pip.climb-CFG.gravity*dt;P.walk+=dt*14}
-  moveX(P,P.vx*dt);
+  if(!moveX(P,P.vx*dt)&&P.toss)P.drift=0;
   fall(P,dt);
   if(P.climb&&P.y+P.h<=B.y+6&&!hit(P.x,B.y-P.h,P.w,P.h)&&P.x+P.w>B.x+4&&P.x<B.x+B.w-4){P.y=B.y-P.h;P.vy=0;P.ride=B;P.ground=1}
   P.off=P.ride===B?B.off:0;if(dir&&P.ground)P.walk+=dt*15;
@@ -535,10 +720,10 @@ function step(dt){
   for(const t of G.thorns)if(over(P,{x:t.x+8,y:t.y+6,w:t.w-16,h:t.h}))lose(P,1);   /* spikes always send Pip back */
   for(const k of[...G.pits,...G.sockets])for(const b of[P,B])if(over(b,{x:k.x,y:k.y+34,w:k.w,h:90})&&!k.full){b.safe=0;lose(b)}
   for(const w of G.floods)for(const b of[P,B])if(over(b,{x:w.x,y:w.y+26,w:w.w,h:w.end-w.y}))lose(b);
-  if(G.boss)bossStep(dt);
-  for(const s of G.spit){s.hit-=dt;s.puff-=dt;if(s.hp<=0)continue;s.t-=dt;if(s.t<=0&&!G.won){s.t=s.every;s.puff=.2;for(const y of s.shots)G.darts.push({s:s.s,x:s.x-26,y:s.y+y-4,w:26,h:8})}}
+  if(G.boss)bossStep(dt);for(const m of G.minis)miniStep(m,dt);orbStep(dt);
+  for(const s of G.spit){s.hit-=dt;s.puff-=dt;if(s.hp<=0)continue;s.t-=dt;if(s.t<=0&&!G.won){s.t=s.every;s.puff=.2;if(s.orb){if(G.cur===s.s)for(const y of s.shots)G.orbs.push({x:s.dir>0?s.x+s.w+18:s.x-18,y:s.y+y,vx:CFG.orbSpeed*(s.dir||-1),vy:0,back:0,src:s,s:s.s})}else for(const y of s.shots)G.darts.push({s:s.s,x:s.x-26,y:s.y+y-4,w:26,h:8})}}
   G.darts=G.darts.filter(d=>{d.x-=CFG.dartSpeed*dt;
-    if(over(d,B)){if(B.shield&&B.face>0)  {S.ping();puff(d.x,d.y,'#fff3dc',5)}else if(B.safe<=0){B.vx=-190;B.stun=.35;S.oops();puff(d.x,d.y,'#58c4cf',6)}return false}
+    if(over(d,B)){if((B.shield||B.aim>.2)&&B.face>0)  {S.ping();puff(d.x,d.y,'#fff3dc',5)}else if(B.safe<=0){B.vx=-190;B.stun=.35;S.oops();puff(d.x,d.y,'#58c4cf',6)}return false}
     if(over(d,P)&&P.safe<=0){lose(P);return false}
     return !hit(d.x,d.y,d.w-4,d.h)});
   for(const m of G.slimes){m.x+=m.dir*CFG.slimeSpeed*(m.fly?1.25:1)*dt;if(m.fly)m.y=m.y0+Math.sin(G.t*4+m.a)*5;if(m.x<m.a){m.x=m.a;m.dir=1}if(m.x+m.w>m.b){m.x=m.b-m.w;m.dir=-1}
@@ -554,7 +739,7 @@ function step(dt){
   aim(Math.min(1,dt*3.2));
   const ex=G.exit.x,ey=G.exit.y,near=b=>Math.abs(mid(b)-ex)<58&&b.y+b.h<=ey+4&&b.y+b.h>ey-130;
   G.atB=near(B);G.atP=near(P);
-  if(!G.won&&!(G.boss&&G.boss.hp>0)&&G.atB&&G.atP&&B.ground&&P.ground){G.won=.001;S.win();puff(ex,ey-80,'#fff0a0',30,260)}
+  if(!G.won&&!(G.boss&&G.boss.hp>0)&&!G.minis.some(m=>m.hp>0)&&G.atB&&G.atP&&B.ground&&P.ground){G.won=.001;S.win();puff(ex,ey-80,'#fff0a0',30,260)}
   if(G.won&&(G.won+=dt)>1.1&&mode==='play')win();
   PRESS[0]={};PRESS[1]={};
 }
@@ -683,13 +868,21 @@ function dark(){const c=night.getContext('2d');c.globalCompositeOperation='sourc
   const glow=(x,y,r,a=1)=>{const f=cam.z/2;x=(x-cam.x)*f;y=(y-cam.y)*f;r*=f;const q=c.createRadialGradient(x,y,r*.35,x,y,r);q.addColorStop(0,'rgba(0,0,0,'+a+')');q.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=q;c.fillRect(x-r,y-r,r*2,r*2)};
   const w=Math.sin(G.t*5)*5;glow(mid(G.pip),G.pip.y,270+w);glow(mid(G.big),G.big.y+40,170+w);glow(G.exit.x,G.exit.y-60,130,.8);
   for(const l of G.lights||[])glow(l[0],l[1],l[2]+w*.6,l[3]);for(const l of G.levers)glow(l.x,l.y-26,70,.7);for(const k of G.sockets)glow(k.x+T,k.y,110,.75);for(const k of G.mirrors)glow(k.x,k.y,80,.8);for(const k of G.gems)glow(k.x,k.y,k.on?190:80,.85);
-  for(const q of G.rays)for(let i=1;i<q.length;i++){const[a,b]=q[i-1],[c2,d]=q[i],n=Math.ceil(Math.hypot(c2-a,d-b)/52);for(let k=0;k<=n;k++)glow(a+(c2-a)*k/n,b+(d-b)*k/n,74,.55)}for(const s of G.stars)if(!s.got)glow(s.x,s.y,50,.7);for(const d of G.darts)glow(d.x+13,d.y,50,.6);for(const m of G.slimes)glow(mid(m),m.y+14,m.fly?78:52,m.fly?.9:.7);
+  for(const q of G.rays)for(let i=1;i<q.length;i++){const[a,b]=q[i-1],[c2,d]=q[i],n=Math.ceil(Math.hypot(c2-a,d-b)/52);for(let k=0;k<=n;k++)glow(a+(c2-a)*k/n,b+(d-b)*k/n,74,.55)}for(const s of G.stars)if(!s.got)glow(s.x,s.y,50,.7);for(const o of G.orbs)glow(o.x,o.y,80,.8);for(const k of G.bells)glow(k.x,k.y,80,.75);for(const m of G.minis)glow(mid(m),m.y+m.h/2,170,.95);for(const s of G.spit)if(s.orb&&s.hp>0)glow(s.x,s.y+s.h/2,70,.7);for(const d of G.darts)glow(d.x+13,d.y,50,.6);for(const m of G.slimes)glow(mid(m),m.y+14,m.fly?78:52,m.fly?.9:.7);
   g.drawImage(night,0,0,VW,VH)}
 function drawRock(k){kit(g,'block',k.x-3,k.y-(k.set?0:2),96,k.set?96:99)}
 function drawBoss(t){const b=G.boss,x=mid(b);if(!SHEETS.grumble.ok)return;
   if(b.hp<=0){const q=Math.min(1,b.gone/.6);sprite(g,'grumble','beaten',b.gone<.9?3:4,x-34*q,b.fy,1);return}
   let p='calm',f;if(b.hurt>0){p='faces';f=3}else if(b.daze>0)p='dizzy';else if(b.ha>0){p='faces';f=4}else if(b.t<.55&&G.cur>=b.s){p='faces';f=2}
   sprite(g,'grumble',p,f??loop('grumble',p,t),x,b.fy,1)}
+function crown(x,y,k,a=0){g.save();g.translate(x,y);g.rotate(a);g.scale(k,k);for(const[q,c]of[[3,'#1d0f1c'],[0,'#ffcf3d']]){g.fillStyle=c;g.fillRect(-21-q,-12-q,42+q*2,12+q*2);for(const X of[-21,-6,9])g.fillRect(X-q,-26-q,12+q*2,16+q)}g.fillStyle='#fff3b0';g.fillRect(-21,-12,42,3);for(const[X,c]of[[-15,'#e23a5f'],[0,'#2fe0c8'],[15,'#e23a5f']]){g.fillStyle=c;g.fillRect(X-3,-7,6,5)}g.restore()}
+function drawMini(m,t){if(!SHEETS.foes.ok)return;const x=mid(m),f=Math.sign(mid(G.big)-x)||-1;
+  if(m.hp<=0){const k=Math.max(0,1-m.gone/.7);if(k>0){g.globalAlpha=k;g.save();g.translate(x,m.y+m.h);g.scale(1+(1-k)*.8,k);sprite(g,'foes',m.kind==='goo'?'slime':'bat',0,0,m.kind==='goo'?6:8,f,3*m.k);g.restore();g.globalAlpha=1}if(m.gone<6)crown(x+30,m.fy-2-Math.abs(Math.sin(Math.min(3.14,m.gone*4)))*60,1.3*m.k,.25);return}
+  if(m.hurt>0&&t%.16<.07)return;
+  if(m.kind==='goo'){const air=m.y<m.fy-m.h-2,q=m.daze>0?.72+Math.sin(t*5)*.02:1-m.sq*.22+(air?.1:Math.sin(t*4)*.03);g.save();g.translate(x,m.y+m.h+4);g.scale(2-q,q);sprite(g,'foes','slime',loop('foes','slime',t),0,0,f,3.1*m.k);g.restore();
+    if(m.daze>0){for(let i=0;i<3;i++){const a=t*4+i*2.1;kit(g,'star',x-13+Math.cos(a)*58*m.k,m.y+6+Math.sin(a)*12,26,26)}crown(x+74*m.k,m.fy-2,1.3*m.k,.3)}else crown(x,m.y+m.h+4-100*m.k*q*1.02,1.45*m.k,Math.sin(t*4)*.05)}
+  else{sprite(g,'foes','bat',loop('foes','bat',t),x,m.y+m.h+6+40*m.k,f,3*m.k);crown(x,m.y+8*m.k,1.15*m.k,Math.sin(t*3)*.08);
+    if(bubble(m)){g.fillStyle='rgba(140,220,255,.16)';g.strokeStyle='rgba(190,240,255,.85)';g.lineWidth=4;g.beginPath();g.arc(x,m.y+m.h/2,80*m.k+Math.sin(t*3)*2,0,7);g.fill();g.stroke();g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=6;g.beginPath();g.arc(x,m.y+m.h/2,66*m.k,3.5,4.3);g.stroke()}}}
 function lamp(b,t){if(b.hp>0||b.gone<.4){const y=b.lamp?b.y-6:b.drop?b.fy-446+Math.min(1,b.drop/.45)**2*290:b.fy-446,x=mid(b),a=KIT.at.chain;
   if(!b.lamp&&!b.drop)for(let q=y-44;q>b.fy-11*T-50;q-=50){g.imageSmoothingEnabled=false;const cut=Math.max(0,b.fy-11*T-q);if(cut<50)g.drawImage(KIT.img,a[0],a[1]+cut,a[2],50-cut,x-7,q+cut,14,50-cut)}
   for(const q of[-46,46,0])stand(g,'candles',x+q,y+8,q?.7:.85);kit(g,'bar',x-70,y,140,20)}
@@ -747,7 +940,7 @@ function sprite(c,who,pose,f,x,y,face,k=1,crisp){const q=SHEETS[who],[row,n]=q.r
 const loop=(who,pose,t)=>{const[,n,fps]=SHEETS[who].rows[pose];return Math.floor(t*fps)%n};
 function showBram(b,t){if(!SHEETS.bram.ok)return drawBram(g,{x:b.x,y:b.y+b.off},t,{walk:b.walk,face:b.face,swing:b.swing,shield:b.shield});
   const go=Math.abs(b.vx)>5&&b.ground;let p='idle',f;
-  if(G.won&&b.ground)p='cheer';else if(b.stun>0)p='dizzy';else if(b.wheel)p='push';else if(b.swing>0){p='swing';f=(1-b.swing/CFG.big.swing)*6}
+  if(G.won&&b.ground)p='cheer';else if(b.stun>0)p='dizzy';else if(b.wheel)p='push';else if(b.aim>.2){p='swing';f=1}else if(b.swing>0){p='swing';f=(1-b.swing/CFG.big.swing)*6}
   else if(b.push>0&&go)p='push';else if(b.shield)p=go?'guardwalk':'guard';else if(go)p='walk';
   sprite(g,'bram',p,f??loop('bram',p,t),mid(b),b.y+b.h+b.off,b.face)}
 function showPip(b,t){if(!SHEETS.pip.ok)return drawPip(g,{x:b.x,y:b.y+b.off},t,{walk:b.walk,face:b.face,air:!b.ground&&!b.climb});
@@ -786,7 +979,7 @@ function draw(){
   for(const c of G.cranks){c.turn=(c.turn||0)+(c.held&&c.k<1?.05:c.k>0&&!c.held?-.012:0);g.fillStyle='#1d0f1c';g.fillRect(c.x-7,c.y-50,14,50);g.fillStyle='#7a4a2a';g.fillRect(c.x-4,c.y-48,8,48);g.save();g.translate(c.x,c.y-58);g.rotate(c.turn);const a=KIT.at.wheel;kit(g,'wheel',-36,-36,72,72);g.restore();
     g.fillStyle='#1d0f1c';g.fillRect(c.x-32,c.y-110,64,12);g.fillStyle=letter(c.id);g.fillRect(c.x-29,c.y-107,58*c.k,6);
     if(Math.abs(mid(B)-c.x)<64&&!c.held&&c.k<.2){const y=c.y-134+Math.sin(t*5)*3;g.fillStyle='#fff3dc';g.beginPath();g.arc(c.x,y,17,0,7);g.fill();g.strokeStyle='#1f8493';g.lineWidth=4;g.lineCap='round';g.save();g.translate(c.x-13,y-13);g.scale(1.08,1.08);g.lineWidth=3;g.stroke(SWORD);g.restore()}}
-  if(G.lamps.length){for(const q of G.gems){const on=q.on||q.lit>0;g.fillStyle='rgba(150,235,255,'+(q.on?.45+Math.sin(t*4)*.1:.1+q.lit*.3)+')';g.beginPath();g.arc(q.x,q.y,q.on?46:32,0,7);g.fill();g.globalAlpha=on?1:.55;kit(g,'crystal',q.x-32,q.y-24,64,46);g.globalAlpha=1}
+  if(G.lamps.length||G.mirrors.length){for(const q of G.gems){const on=q.on||q.lit>0;g.fillStyle='rgba(150,235,255,'+(q.on?.45+Math.sin(t*4)*.1:.1+q.lit*.3)+')';g.beginPath();g.arc(q.x,q.y,q.on?46:32,0,7);g.fill();g.globalAlpha=on?1:.55;kit(g,'crystal',q.x-32,q.y-24,64,46);g.globalAlpha=1}
     for(const m of[...G.mirrors,...G.gems])if(m.spot){g.fillStyle='rgba(255,240,150,'+(.35+Math.sin(t*4)*.15)+')';g.fillRect(m.x-40,m.spot-5,80,6);g.fillRect(m.x-24,m.spot-10,48,5)}
     for(const[w,col]of[[20,'rgba(255,226,110,.22)'],[11,'rgba(255,236,150,.5)'],[4,'rgba(255,253,235,.95)']]){g.strokeStyle=col;g.lineWidth=w;g.lineJoin='round';for(const q of G.rays){g.beginPath();q.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}}
     for(const L of G.lamps){g.fillStyle='#1d0f1c';g.fillRect(L.x-22,L.y-20,44,40);g.fillStyle='#8a5a34';g.fillRect(L.x-18,L.y-16,36,32);g.fillStyle='#ffe26b';g.fillRect(L.x-11,L.y-10,22,20);g.fillStyle='#fffbe6';g.fillRect(L.x-5,L.y-5,10,10)}
@@ -804,16 +997,28 @@ function draw(){
     if(l.boss&&bossLever(l)){g.fillStyle='#ffd93b';g.globalAlpha=.25+Math.sin(t*6)*.15;g.beginPath();g.arc(0,-26,34,0,7);g.fill();g.globalAlpha=1}
     if(canPull(l)){g.fillStyle='#fff3dc';g.beginPath();g.arc(0,-76,13,0,7);g.fill();g.strokeStyle='#d9900f';g.lineWidth=3;g.beginPath();g.moveTo(-5,-70);g.lineTo(5,-70);g.moveTo(0,-70);g.lineTo(4,-81);g.stroke()}g.restore()}
   /* crates and spitters */
-  for(const c of G.crates)if(c.hp>0){for(let y=c.y;y<c.y+c.h;y+=T)for(let x=c.x;x<c.x+c.w;x+=T){kit(g,'crate',x,y,T,T);if(c.hit>0){g.fillStyle='rgba(255,243,220,.6)';g.fillRect(x+2,y+2,T-4,T-4)}if(c.hp<2){g.strokeStyle='#35193f';g.lineWidth=3;g.beginPath();g.moveTo(x+30,y+4);g.lineTo(x+20,y+20);g.lineTo(x+32,y+28);g.lineTo(x+18,y+44);g.stroke()}}}
-  for(const s of G.spit)if(s.hp>0){const hot=s.t<.5;g.fillStyle='#1d0f1c';g.fillRect(s.x-9,s.y,s.w+9,s.h);for(let y=0;y<s.h;y+=T)g.drawImage(tinted('stone4',G.R.zone==='out'?'#c9b6a0':'#a98bd0'),s.x-6,s.y+y+(y?0:3),s.w+3,T-3);
+  for(const c of G.crates)if(c.hp>0){for(let y=c.y;y<c.y+c.h;y+=T)for(let x=c.x;x<c.x+c.w;x+=T){if(c.crack){g.fillStyle='#1d0f1c';g.fillRect(x-1,y-1,T+2,T+2);g.drawImage(tinted('stone4','#d9c2ea'),x+2,y+2,T-4,T-4);g.strokeStyle='#35193f';g.lineWidth=4;g.beginPath();g.moveTo(x+24,y+3);g.lineTo(x+15,y+17);g.lineTo(x+29,y+26);g.lineTo(x+17,y+45);g.moveTo(x+15,y+17);g.lineTo(x+4,y+21);g.moveTo(x+29,y+26);g.lineTo(x+44,y+33);g.stroke()}else kit(g,'crate',x,y,T,T);if(c.hit>0){g.fillStyle='rgba(255,243,220,.6)';g.fillRect(x+2,y+2,T-4,T-4)}if(c.hp<2&&!c.crack){g.strokeStyle='#35193f';g.lineWidth=3;g.beginPath();g.moveTo(x+30,y+4);g.lineTo(x+20,y+20);g.lineTo(x+32,y+28);g.lineTo(x+18,y+44);g.stroke()}}}
+  for(const k of G.bells){const a=k.ring>0?Math.sin(t*26)*.35*k.ring:0;g.save();g.translate(k.x,k.y-26);g.fillStyle='#1d0f1c';g.fillRect(-3,-16,6,18);g.rotate(a);
+    g.fillStyle=k.on?'rgba(255,226,107,.35)':'rgba(255,226,107,.13)';g.beginPath();g.arc(0,24,40,0,7);g.fill();
+    for(const[q,col]of[[3,'#1d0f1c'],[0,k.on?'#ffe26b':'#d9902a']]){g.fillStyle=col;g.fillRect(-9-q,-q,18+q*2,10);g.fillRect(-15-q,6,30+q*2,16);g.fillRect(-20-q,20,40+q*2,16);g.fillRect(-26-q,34-q*0,52+q*2,9+q)}
+    g.fillStyle='rgba(255,255,255,.6)';g.fillRect(-11,8,6,22);g.fillStyle=letter(k.id);g.fillRect(-20,28,40,5);g.fillStyle='#1d0f1c';g.fillRect(-6,46,12,9);g.restore()}
+  for(const s of G.spit)if(s.hp>0&&s.orb){const hot=s.t<.7,f=s.dir>0?1:-1,y=s.shots[0];g.fillStyle='#1d0f1c';g.fillRect(s.x-2,s.y,s.w+4,s.h);for(let q=0;q<s.h;q+=T)g.drawImage(tinted('stone4',s.hard?'#8f86b0':'#c77fd0'),s.x+1,s.y+q+2,s.w-2,T-4);
+    const mx=f>0?s.x+s.w:s.x,o=hot?17+Math.sin(t*30)*2:13;g.fillStyle='#1d0f1c';g.fillRect(mx-(f>0?4:20),s.y+y-21,24,42);g.fillStyle='#e0a030';g.fillRect(mx-(f>0?2:17),s.y+y-18,18,36);g.fillStyle='#1d0f1c';g.fillRect(mx+(f>0?2:-17),s.y+y-12,14,24);g.fillStyle=hot?'#f0b8ff':'#8b4fc0';g.beginPath();g.arc(mx+f*8,s.y+y,o*.6,0,7);g.fill();
+    if(!s.hard&&s.h>T)for(let i=0;i<s.hp;i++)kit(g,'heart',s.x+4+i*14,s.y+s.h-20,16,14);if(s.hit>0){g.fillStyle='rgba(255,243,220,.6)';g.fillRect(s.x,s.y,s.w,s.h)}}
+  for(const s of G.spit)if(s.hp>0&&!s.orb){const hot=s.t<.5;g.fillStyle='#1d0f1c';g.fillRect(s.x-9,s.y,s.w+9,s.h);for(let y=0;y<s.h;y+=T)g.drawImage(tinted('stone4',G.R.zone==='out'?'#c9b6a0':'#a98bd0'),s.x-6,s.y+y+(y?0:3),s.w+3,T-3);
     for(const y of s.shots){g.fillStyle='#1d0f1c';g.fillRect(s.x-21,s.y+y-16,30,32);g.fillStyle=hot?'#ff7a4d':'#e0a030';g.fillRect(s.x-18,s.y+y-13,24,26);g.fillStyle=hot?'#ffd0a0':'#ffe08a';g.fillRect(s.x-18,s.y+y-13,24,5);g.fillStyle='#1d0f1c';const o=s.puff>0?10:7;g.fillRect(s.x-18,s.y+y-o+2,12,o*2-4)}
     for(const x of[20,33]){g.fillStyle='#1d0f1c';g.fillRect(s.x+x-6,s.y+(s.h>T?44:10),12,13);g.fillStyle=hot?'#ff3b4e':'#ffe26b';g.fillRect(s.x+x-3,s.y+(s.h>T?47:13),6,7)}if(s.hit>0){g.fillStyle='rgba(255,243,220,.6)';g.fillRect(s.x-6,s.y+3,s.w+3,s.h-6)}}
   for(const d of G.darts){const x=Math.round(d.x),y=d.y;g.fillStyle='#1d0f1c';g.fillRect(x+5,y-1,24,10);g.fillRect(x-1,y+1,8,6);g.fillStyle='#cfe3e6';g.fillRect(x+1,y+3,10,2);g.fillRect(x+6,y+1,5,6);g.fillStyle='#c98a4a';g.fillRect(x+11,y+2,10,4);g.fillStyle='#e23a5f';g.fillRect(x+20,y+1,7,6)}
   for(const s of G.stars)if(!s.got){const y=s.y+Math.sin(t*2.500+s.x)*4;g.fillStyle='rgba(255,246,200,.35)';g.beginPath();g.arc(s.x,y,20,0,7);g.fill();kit(g,'star',s.x-19,y-19,38,38)}
   if(G.boss){drawBoss(t);lamp(G.boss,t)}
+  for(const m of G.minis)drawMini(m,t);
+  for(const o of G.orbs){const c=o.back?'#ffe26b':'#d98bff',r=13+Math.sin(t*18)*1.5;for(let i=1;i<4;i++){g.globalAlpha=.3-i*.07;g.fillStyle=c;g.beginPath();g.arc(o.x-o.vx*i*.028,o.y-o.vy*i*.028,r-i*2,0,7);g.fill()}g.globalAlpha=.28;g.beginPath();g.arc(o.x,o.y,r+9,0,7);g.fill();g.globalAlpha=1;g.fillStyle='#1d0f1c';g.beginPath();g.arc(o.x,o.y,r+2.5,0,7);g.fill();g.fillStyle=c;g.beginPath();g.arc(o.x,o.y,r,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(o.x-3,o.y-4,r*.4,0,7);g.fill()}
   if(SHEETS.foes.ok)for(const m of G.slimes){const w=m.a*.013;
     if(m.fly){const bee=G.R.zone==='out';sprite(g,'foes',bee?'bee':'bat',loop('foes',bee?'bee':'bat',t+w),mid(m),m.y+13+(bee?24:28),m.dir)}
     else sprite(g,'foes','slime',loop('foes','slime',t+w),mid(m),m.y+36,m.dir)}
+  if(B.aim>.2){ /* dotted arc: where Pip will fly */
+    const a=B.ang*Math.PI/180,v=CFG.throwSpeed;let x=mid(P),y=P.y+10,vx=v*Math.cos(a)*B.face,vy=-v*Math.sin(a);
+    for(let i=0;i<26;i++){for(let k=0;k<3;k++){x+=vx/60;vy+=CFG.gravity/60;y+=vy/60}if(hit(x-12,y-14,24,30))break;const q=i%2?7:10;g.fillStyle='#1d0f1c';g.fillRect(x-q/2-2,y-q/2-2,q+4,q+4);g.fillStyle=i%2?'#ffd45c':'#fff6d8';g.fillRect(x-q/2,y-q/2,q,q)}}
   if(!(B.safe>0&&t%.2<.08))showBram(B,t);
   if(!(P.safe>0&&t%.2<.08))showPip(P,t);
   for(const q of G.ghosts)if(SHEETS.pip.ok){g.globalAlpha=Math.min(1,q.t*4);sprite(g,'pip','oops',(1-q.t/.7)*4,q.x,q.y,q.face);g.globalAlpha=1}
@@ -824,7 +1029,7 @@ function draw(){
   if(G.R.zone==='dark')dark();
   /* bar */
   g.fillStyle='rgba(30,12,36,.62)';g.fillRect(0,0,VW,46);
-  if(G.boss&&G.cur===G.boss.s){const b=G.boss;for(let i=0;i<3;i++){g.globalAlpha=i<b.hp?1:.28;kit(g,'heart',505+i*40,7,34,31);g.globalAlpha=1}}
+  {const l=[G.boss,...G.minis].filter(b=>b&&b.s===G.cur),b=l.length&&{max:l.reduce((a,m)=>a+m.max,0),hp:l.reduce((a,m)=>a+m.hp,0)};if(b)for(let i=0;i<b.max;i++){g.globalAlpha=i<b.hp?1:.28;kit(g,'heart',505+i*40,7,34,31);g.globalAlpha=1}}
   g.fillStyle='#fff3dc';g.font='800 24px Grandstander,"Trebuchet MS",sans-serif';g.textBaseline='middle';g.fillText((room+1)+'. '+G.R.name,18,27);
   if(G.stars.length<4)G.stars.forEach((s,i)=>{g.globalAlpha=s.got?1:.3;kit(g,'star',VW-188+i*34,8,30,30);g.globalAlpha=1});
   else{kit(g,'star',VW-190,8,30,30);g.fillStyle='#fff3dc';g.fillText(G.stars.filter(s=>s.got).length+' of '+G.stars.length,VW-150,27)}
@@ -845,14 +1050,16 @@ const DPR=Math.min(2,devicePixelRatio||1);
 function layout(){
   const w=innerWidth,h=innerHeight,up=h>w,W=up?h:w,H=up?w:h,st=$('stage');
   st.style.width=W+'px';st.style.height=H+'px';st.style.transform=up?`translate(${w}px,0) rotate(90deg)`:'';
-  const menu=mode==='title'||mode==='map';
+  const menu=mode==='title'||mode==='map'||mode==='scene';
   /* controls under the picture, or beside it: whichever leaves the bigger picture */
   let k=Math.max(50,Math.min(92,W*.078));const under=Math.min(W/VW,(H-k-22)/VIEW),beside=Math.min((W-232)/VW,H/VIEW),side=H<460&&beside>under*1.04;
   if(side)k=Math.max(46,Math.min(66,((W-VW*beside)/2-24)/2));
+  const bare=padMode&&!menu;   /* controllers in hand: no buttons on screen, bigger picture */
+  $('pads').hidden=menu||padMode;$('padNote').style.display=mode==='title'||mode==='map'?'':'none';
   st.classList.toggle('short',H<460);$('pads').classList.toggle('side',side);st.style.setProperty('--k',k+'px');
-  scale=menu?Math.max(W/VW,H/VH):side?beside:under;
+  scale=mode==='scene'?Math.min(W/VW,H/VH):menu?Math.max(W/VW,H/VH):bare?Math.min(W/VW,H/VIEW):side?beside:under;
   const vh=menu?VH:VIEW;cv.width=VW*scale*DPR;cv.height=vh*scale*DPR;cv.style.width=VW*scale+'px';cv.style.height=vh*scale+'px';
-  cv.style.left=(menu?W-VW*scale:(W-VW*scale)/2)+'px';cv.style.top=(menu?H-VH*scale:side?(H-vh*scale)/2:0)+'px';
+  cv.style.left=(menu&&mode!=='scene'?W-VW*scale:(W-VW*scale)/2)+'px';cv.style.top=(mode==='scene'?(H-VH*scale)/2:menu?H-VH*scale:side||bare?(H-vh*scale)/2:0)+'px';
   if(G)paintRoom();
 }
 let seen='';const refit=()=>{const q=innerWidth+'x'+innerHeight;if(q!==seen){seen=q;layout()}};
@@ -872,23 +1079,97 @@ const MAP={KeyA:'0l',KeyD:'0r',KeyF:'0a',KeyG:'0b',ArrowLeft:'1l',ArrowRight:'1r
 addEventListener('keydown',e=>{if(e.code==='Escape'&&mode==='play')return pause();const k=MAP[e.code];if(k&&mode==='play'){e.preventDefault();kb.add(k);sync()}});
 addEventListener('keyup',e=>{const k=MAP[e.code];if(k){kb.delete(k);sync()}});
 addEventListener('blur',()=>{kb.clear();touchHeld.clear();sync()});
-function pads(){let l=[];try{l=[...navigator.getGamepads()].filter(Boolean)}catch(e){}if(!l.length&&!pad.size)return;pad.clear();
-  l.slice(0,2).forEach((p,i)=>{const b=n=>p.buttons[n]&&p.buttons[n].pressed;if(p.axes[0]<-.4||b(14))pad.add(i+'l');if(p.axes[0]>.4||b(15))pad.add(i+'r');if(b(2))pad.add(i+'a');if(i?b(0):(b(0)||b(5)||b(7)))pad.add(i+'b')});sync()}
+/* Controllers. Two of them: one each. One of them (or two Joy-Cons joined): the left half is Bram, the right half is Pip.
+   Bottom or right button = sword / jump.  Left or top button = shield / lever. */
+let padMode=false,padWas={},padCount=0;
+function pads(){let l=[];try{l=[...navigator.getGamepads()].filter(p=>p&&p.connected!==false&&p.buttons.length>1)}catch(e){}
+  if(l.length!==padCount){padCount=l.length;const n=l.length;$('padNote').hidden=!n;$('padNote').textContent=n>1?'2 controllers ready: one each':'1 controller ready: left half is Bram, right half is Pip';if(!n&&padMode){padMode=false;layout()}}
+  if(!l.length){if(pad.size){pad.clear();sync()}return}
+  pad.clear();const now={};const one=l.length===1,team=one?[l[0],l[0]]:save.swap?[l[1],l[0]]:l;
+  const B=(p,...n)=>n.some(k=>p.buttons[k]&&(p.buttons[k].pressed||p.buttons[k].value>.5)),A=(p,k)=>{const v=p.axes[k];return Math.abs(v)>.4?Math.sign(v):0};
+  team.slice(0,2).forEach((p,i)=>{let x=0,a,b;
+    if(one){x=A(p,i?2:0);a=i?B(p,0,1):B(p,13,15);b=i?B(p,2,3,5,7):B(p,12,14,4,6)}
+    else{x=A(p,0)||(B(p,15)?1:B(p,14)?-1:0);a=B(p,0,1);b=B(p,2,3,4,5,6,7)}
+    if(x<0)pad.add(i+'l');if(x>0)pad.add(i+'r');if(i?b:a)pad.add(i+'a');if(i?a:b)pad.add(i+'b')});
+  for(const p of l){if(B(p,0,1))now.ok=1;if(B(p,8,9))now.start=1;const x=A(p,0)||(B(p,15)?1:B(p,14)?-1:0),y=A(p,1)||(B(p,13)?1:B(p,12)?-1:0);if(y>0)now.down=1;if(y<0)now.up=1;if(x>0||y>0)now.next=1;if(x<0||y<0)now.prev=1}
+  const tap=k=>now[k]&&!padWas[k],hitKey={start:tap('start'),ok:tap('ok'),next:tap('next'),prev:tap('prev'),row:tap('down')?1:tap('up')?-1:0};padWas=now;
+  if((pad.size||now.ok)&&!padMode){padMode=true;layout()}
+  if(mode==='play'){if(hitKey.start)return pause();sync();return}
+  pad.clear();
+  if(mode==='scene'){if(hitKey.ok||hitKey.start)skipScene();return}
+  if(mode==='pause'&&hitKey.start)return show('play');
+  const box={title:'title',map:'map',pause:'pause',won:'won'}[mode],all=[...$(box).querySelectorAll('button')].filter(b=>!b.hidden);let at=all.indexOf(document.activeElement);
+  if(at<0)at=all.findIndex(b=>mode==='map'?b.dataset.r==room:b.classList.contains('go'));if(at<0)at=0;
+  if(hitKey.next||hitKey.prev){
+    if(mode==='map'&&hitKey.row){ /* up and down jump to the closest level in the next row */
+      const mx=b=>b.offsetLeft+b.offsetWidth/2,my=b=>b.offsetTop,o=all[at],l=all.filter(b=>(my(b)-my(o))*hitKey.row>8).sort((a,b)=>Math.abs(my(a)-my(o))*9+Math.abs(mx(a)-mx(o))-Math.abs(my(b)-my(o))*9-Math.abs(mx(b)-mx(o)));if(l[0])at=all.indexOf(l[0])}
+    else at=(at+(hitKey.next?1:-1)+all.length)%all.length;
+    all[at].scrollIntoView({block:'nearest'});all[at].focus();all[at].classList.add('pick');for(const b of all)if(b!==all[at])b.classList.remove('pick')}
+  if(hitKey.ok&&all[at])all[at].click()}
+addEventListener('touchstart',()=>{if(padMode){padMode=false;layout()}},true);
 
 /* ============ flow ============ */
 function clearIn(){touchHeld.clear();kb.clear();sync();PRESS[0]={};PRESS[1]={}}
-function show(m){mode=m;clearIn();$('title').hidden=m!=='title';$('map').hidden=m!=='map';$('pause').hidden=m!=='pause';$('won').hidden=m!=='won';$('pads').hidden=m==='title'||m==='map';$('menuBtn').hidden=m!=='play';$('hint').hidden=m!=='play';layout();if(m==='map')list()}
+function show(m){mode=m;clearIn();$('title').hidden=m!=='title';$('map').hidden=m!=='map';$('pause').hidden=m!=='pause';$('won').hidden=m!=='won';$('menuBtn').hidden=m!=='play';$('hint').hidden=m!=='play';layout();if(m==='map')list()}
+/* ============ cut scenes: the fake ending with its trap door, and the real one ============ */
+let scene=null;
+function startScene(kind,then){scene={kind,t:0,then,marks:{}};show('scene')}
+function skipScene(){if(scene&&scene.t>.8){const f=scene.then;scene=null;f()}}
+addEventListener('pointerdown',()=>{if(mode==='scene')skipScene()});
+const at=(k,t,f)=>{if(scene.t>=t&&!scene.marks[k]){scene.marks[k]=1;f()}};
+function say(text,y,size,col='#fff3dc'){g.font='800 '+size+'px Grandstander,"Trebuchet MS",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=size*.22;g.strokeStyle='#1d0f1c';g.strokeText(text,VW/2,y);g.fillStyle=col;g.fillText(text,VW/2,y);g.textAlign='left'}
+function bricks(tile,col,ox,oy,dimmer){const m=tinted(tile,col),q=96;ox=((ox%q)+q)%q;oy=((oy%q)+q)%q;g.imageSmoothingEnabled=false;for(let y=-q*5;y<VH+q*5;y+=q)for(let x=-q*5;x<VW+q*5;x+=q)g.drawImage(m,x+ox,y+oy,q+1,q+1);g.fillStyle='rgba(16,6,24,'+dimmer+')';g.fillRect(-500,-500,VW+1000,VH+1000)}
+function drawScene(dt){const q=scene;q.t+=dt;const t=q.t;g.clearRect(0,0,VW,VH);
+  if(q.kind==='trap'){
+    at('win',.1,S.win);at('crack',3.5,()=>{S.lever();S.smash()});at('ha',3.9,S.laugh);at('drop',4.5,S.oops);at('slide',5.7,S.oops);at('whee',7.4,S.jump);at('land',11.5,S.smash);
+    if(t<5.4){bricks('stone0','#7c3a4c',0,0,.3);{const a=KIT.at.throne,h=Math.floor(a[2]/2);g.imageSmoothingEnabled=false;for(const f of[1,-1]){g.save();g.translate(VW/2,262);g.scale(f,1);g.drawImage(KIT.img,a[0]+a[2]-h,a[1],h,a[3],-1,0,96,232);g.restore()}}for(const x of[150,330,VW-400,VW-220])kit(g,'banner',x,60,80,122);for(const x of[230,VW-290])kit(g,'torch',x,398,62,96);
+      const open=Math.max(0,Math.min(1,(t-3.6)/.35)),F=494,L=384,R=768;
+      g.fillStyle='#0c0510';g.fillRect(L,F,R-L,VH-F);
+      for(let x=0;x<VW;x+=64)if(x+64<=L||x>=R)for(let y=F;y<VH;y+=64)g.drawImage(tinted('stone1','#d9667c'),x,y,64.5,64.5);
+      g.fillStyle='#1d0f1c';g.fillRect(0,F-2,L,18);g.fillRect(R,F-2,VW-R,18);g.fillStyle='#f2b134';g.fillRect(0,F,L,11);g.fillRect(R,F,VW-R,11);
+      for(const[x,d]of[[L,1],[R,-1]]){g.save();g.translate(x,F);g.rotate(d*open*1.5);g.fillStyle='#1d0f1c';g.fillRect(d>0?0:-196,-2,196,26);g.fillStyle='#8a5a34';g.fillRect(d>0?3:-193,1,190,20);g.fillStyle='#f2b134';g.fillRect(d>0?0:-196,0,196,7);g.restore()}
+      const fall=Math.max(0,t-4.45),dy=fall*fall*1500,worry=t>3.5;
+      if(dy<400){sprite(g,'bram',worry?(fall?'dizzy':'idle'):'cheer',worry?(fall?1:0):loop('bram','cheer',t),VW/2-66,F+dy,1,1.5);sprite(g,'pip',worry?(fall?'oops':'idle'):'cheer',worry?(fall?1:0):loop('pip','cheer',t),VW/2+84,F+dy*1.1,-1,1.7)}
+      if(!worry)for(let i=0;i<34;i++){const x=(i*97+t*40*(i%3-1))%VW,y=((i*53+t*(120+i%5*40))%760)-60;kit(g,i%3?'star':'crystal',(x+VW)%VW,y,26,24)}
+      if(t>3.9&&SHEETS.grumble.ok)sprite(g,'grumble','faces',4,VW-170,F+Math.max(0,1-(t-3.9)*4)*260+Math.abs(Math.sin(t*9))*-8,-1,1.25);
+      if(t<3.5)say('You win!',150,104,'#ffe26b');else if(t<4.4)say('...uh-oh.',150,64);else say('It was a trap!',150,84,'#ff8f7a')}
+    else if(t<11.2){const u=(t-5.4)/5.8,z=u<.33?['stone0','#7c3a4c']:u<.66?['stone0','#7a5f96']:['dun0','#6f98a2'];
+      g.save();g.translate(VW/2,VH/2);g.rotate(.52);g.translate(-VW/2,-VH/2);const go=-t*900;bricks(z[0],z[1],go,0,.34);
+      const top=VH/2+70;for(let i=0;i<5;i++){const x=((i*420+go)%2100+2100)%2100-450;kit(g,i%2?'torch':z[0]==='dun0'?'barred':'window',x,i%2?150:60,i%2?60:96,i%2?94:160)}
+      g.fillStyle='#1d0f1c';g.fillRect(-600,top-5,VW+1200,900);const fl=tinted(z[0]==='dun0'?'dun2':'stone1',z[1]);for(let x=-600;x<VW+600;x+=64)for(let y=0;y<9;y++)g.drawImage(fl,x+((go%64)+64)%64,top+y*64,64.5,64.5);g.fillStyle='#cfe3e6';g.fillRect(-600,top,VW+1200,7);
+      g.strokeStyle='rgba(255,246,225,.5)';g.lineWidth=5;for(let i=0;i<9;i++){const x=((i*260+go*1.5)%2300+2300)%2300-550,y=90+i*47%(top-120);g.beginPath();g.moveTo(x,y);g.lineTo(x+120,y);g.stroke()}
+      const hop=Math.max(0,Math.sin(t*2.6))*46;g.save();g.translate(VW/2+70,top-4);g.rotate(-.35+Math.sin(t*5)*.08);sprite(g,'bram','dizzy',loop('bram','dizzy',t),0,0,1,1.5);g.restore();
+      g.save();g.translate(VW/2-150,top-4-hop);g.rotate(-.5+Math.sin(t*6+1)*.2);sprite(g,'pip','oops',Math.floor(t*7)%3,0,0,1,1.8);g.restore();
+      for(let i=0;i<6;i++){g.fillStyle=i%2?'#ffd45c':'#fff3dc';const k=(t*3+i*.37)%1;g.fillRect(VW/2+20-k*220-i*12,top-8-k*40-i*4,9*(1-k)+3,9*(1-k)+3)}
+      g.restore();say(u<.33?'Down...':u<.66?'...and down...':'...and down!',110,64)}
+    else{bricks('dun0','#5f8690',0,0,.5);const F=520,k=Math.min(1,(t-11.2)/.3),y=F-(1-k)*560;for(let x=0;x<VW;x+=64)for(let y2=F;y2<VH;y2+=64)g.drawImage(tinted('dun2','#9fc4cc'),x,y2,64.5,64.5);kit(g,'torch',180,F-94,62,96);kit(g,'crystal',900,F-44,68,46);
+      sprite(g,'bram','dizzy',loop('bram','dizzy',t),VW/2-50,y,1,1.5);sprite(g,'pip','oops',k<1?1:3,VW/2+120,y,-1,1.8);if(t>12)say('The very bottom of the dungeon.',150,54);if(t>13.2)say('There’s only one way out: up!',224,44,'#ffe26b')}
+    if(t>15.2)skipScene()}
+  else{ /* real ending: sunrise outside */
+    if(!q.bg){const R=G.R,n=room,c=document.createElement('canvas');c.width=FW;c.height=FH;G.R={...R,zone:'out'};room=2;backdrop(c.getContext('2d'));G.R=R;room=n;q.bg=c}
+    at('win',.2,S.win);at('win2',3,S.win);g.drawImage(q.bg,-(FW-VW)*(.45+.02*Math.sin(t*.3)),-(FH-VH)*.9);
+    const F=560;for(let x=-10;x<VW;x+=56){const a=KIT.at.turf;g.imageSmoothingEnabled=false;g.drawImage(tinted('dirt0','#ffffff'),x,F+10,57,57);g.drawImage(tinted('dirt1','#ffffff'),x,F+66,57,57);g.drawImage(KIT.img,a[0]+8,a[1],48,30,x,F-6,57,34)}
+    for(const[n,x,k]of[['oak',150,1.7],['blossom',1010,1.7],['flower1',330,1.2],['flower2',860,1.2],['shroom',260,1.1]])stand(g,n,x,F+4,k);
+    for(let i=0;i<30;i++){const k=(t*.16+i*.071)%1,x=VW/2+Math.sin(i*2.4)*(120+k*480),y=F-60-k*620;g.globalAlpha=1-k*.6;kit(g,'star',x-15,y,30,30)}g.globalAlpha=1;
+    sprite(g,'bram','cheer',loop('bram','cheer',t),VW/2-60,F,1,1.7);sprite(g,'pip','cheer',loop('pip','cheer',t+.2),VW/2+100,F,-1,1.9);
+    say(t<4?'Daylight!':'You made it out, together.',130,t<4?96:66,'#ffe26b');if(t>6)say('The stars are back in the sky.',206,42);if(t>12)skipScene()}}
+const starCount=()=>ROOMS.reduce((a,q)=>a+(q.act===1?save.stars[q.id]||0:0),0);
 function play(n){load(n);show('play');save.room=ROOMS[n].id;store.set(save)}
 const pause=()=>show('pause');
 function win(){const n=G.stars.filter(s=>s.got).length,last=room===ROOMS.length-1;const id=G.R.id;save.stars[id]=Math.max(n,save.stars[id]??0);store.set(save);
-  const big={gate:['You’re in the castle','Something is grumbling in there.'],halls:['Down you go','The dungeon is dark. Stick together.'],deep:['Up to the tower','Lord Grumble knows you’re coming.'],boss:['Lord Grumble is beaten','The stars are yours. You did it, together.']}[id];
-  $('wonT').textContent=big?big[0]:'Through the door';$('wonP').textContent=(big?big[1]+' ':'')+(n===G.stars.length?`All ${n} stars found.`:`${n} of ${G.stars.length} stars found.`);$('next').textContent=last?'All levels':'Next level';show('won')}
-function list(){$('rooms').innerHTML=Object.keys(ZONES).map(z=>{const l=ROOMS.map((r,i)=>[r,i]).filter(a=>a[0].zone===z);
+  if(id==='boss'&&starCount()>=CFG.starsForTrap){save.trap=1;store.set(save);return startScene('trap',()=>play(ACT2))}
+  if(id==='last'&&!save.out){save.out=1;store.set(save);return startScene('out',()=>show('title'))}
+  if(id==='last')return startScene('out',()=>show('title'));
+  const big={gate:['You’re in the castle','Something is grumbling in there.'],halls:['Down you go','The dungeon is dark. Stick together.'],deep:['Up to the tower','Lord Grumble knows you’re coming.'],boss:['Lord Grumble is beaten','But something feels off... Come back with '+CFG.starsForTrap+' stars. You have '+starCount()+'.'],king:['The slime king is flat','One down. Up to the great halls!'],count:['Count Flap is grounded','Two down. Only the tower is left.']}[id];
+  $('wonT').textContent=big?big[0]:'Through the door';$('wonP').textContent=(big?big[1]+' ':'')+(n===G.stars.length?`All ${n} stars found.`:`${n} of ${G.stars.length} stars found.`);$('next').textContent=last||id==='boss'?'All levels':'Next level';show('won')}
+function list(){$('rooms').innerHTML=Object.keys(ZONES).map(z=>{const l=ROOMS.map((r,i)=>[r,i]).filter(a=>(a[0].act===2?'escape':a[0].zone)===z);if(z==='escape'&&!save.trap)return '';
   return `<section class="${z}" style="--n:${l.length}"><h3>${ZONES[z]}</h3><div>${l.map(([r,i])=>`<button data-r="${i}" aria-label="Level ${i+1}: ${r.name}">${i+1}<small>${save.stars[r.id]==null?'new':save.stars[r.id]+' of '+r.sec.reduce((a,q)=>a+S2[q].stars.length,0)}</small></button>`).join('')}</div></section>`}).join('')}
 $('rooms').onclick=e=>{const b=e.target.closest('button');if(b)play(+b.dataset.r)};
-$('play').onclick=()=>{const n=ROOMS.findIndex(r=>save.stars[r.id]==null);play(n<0?0:n)};
+$('play').onclick=()=>{const n=ROOMS.findIndex(r=>save.stars[r.id]==null&&(r.act===1||save.trap));play(n<0?0:n)};
 $('menuBtn').onclick=pause;$('resume').onclick=()=>show('play');$('restart').onclick=$('again').onclick=()=>play(room);$('home').onclick=$('levels').onclick=()=>show('map');$('mapBack').onclick=()=>show('title');
-$('next').onclick=()=>room===ROOMS.length-1?show('map'):play(room+1);
+/* for testing: press and hold the words "Pick a level" to open chapter two */
+{let h;const t=$('map').querySelector('h2');t.onpointerdown=()=>{h=setTimeout(()=>{save.trap=1;store.set(save);S.lever();list()},1500)};t.onpointerup=t.onpointerleave=()=>clearTimeout(h)}
+$('next').onclick=()=>room===ROOMS.length-1||G.R.id==='boss'?show('map'):play(room+1);
 const swap=()=>$('pads').classList.toggle('swap',!!save.swap);const flip=()=>{save.swap=!save.swap;store.set(save);swap();clearIn()};
 /* fires on touch-down so it works while the other player is still holding a button */
 $('swap').onpointerdown=e=>{e.preventDefault();flip()};$('swap').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
@@ -905,13 +1186,13 @@ $('play').addEventListener('click',roomy);$('rooms').addEventListener('click',ro
 
 let last=0,acc=0;
 function frame(ts){requestAnimationFrame(frame);const d=Math.min(.1,(ts-last)/1000||0);last=ts;time+=d;
-  if(mode==='play'&&!window.__hold){pads();acc+=d;while(acc>=1/60){acc-=1/60;if(mode==='play')step(1/60)}}
+  if(!window.__hold)pads();if(mode==='play'&&!window.__hold){acc+=d;while(acc>=1/60){acc-=1/60;if(mode==='play')step(1/60)}}
   g.setTransform(scale*DPR,0,0,scale*DPR,0,0);
-  if(mode==='title'||mode==='map')drawTitle();else draw()}
+  if(mode==='scene')drawScene(d);else if(mode==='title'||mode==='map')drawTitle();else draw()}
 const boot=d=>{const i=d&&d.id?ROOMS.findIndex(r=>r.id===d.id):-1;if(i>=0)play(i);else show('title');requestAnimationFrame(frame)};
-window.__game={get G(){return G},cam,get mode(){return mode},play,step,set};
+window.__game={get G(){return G},cam,get mode(){return mode},play,step,set,startScene,win,get scene(){return scene},save};
 const hot=window.claude&&window.claude.hot;
-if(hot&&hot.snapshot)hot.snapshot(()=>(mode==='title'||mode==='map')?{}:{id:ROOMS[room].id});
+if(hot&&hot.snapshot)hot.snapshot(()=>(mode==='title'||mode==='map'||mode==='scene')?{}:{id:ROOMS[room].id});
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
 }
 </script></body></html>
