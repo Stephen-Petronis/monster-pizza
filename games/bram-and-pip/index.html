@@ -12,7 +12,7 @@ body{font:600 17px/1.35 Grandstander,"Trebuchet MS",sans-serif;color:#35193f;use
 canvas{position:absolute;display:block}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button.pick{outline:4px solid #fff;outline-offset:2px}
-#padNote{position:absolute;right:16px;bottom:12px;background:#fff3dc;border-radius:14px;padding:8px 14px 5px;font-size:15px}
+#padNote[hidden]{display:none!important}#padNote{z-index:5;color:#2a1533;box-shadow:0 4px 0 rgba(42,21,51,.35);position:absolute;right:16px;bottom:12px;background:#fff3dc;border-radius:14px;padding:8px 14px 5px;font-size:15px}
 button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -79,7 +79,7 @@ h1{margin:0;font-size:clamp(38px,11vmin,92px);line-height:.95;font-weight:800;co
   </div>
   <div id="hint" class="off"></div>
   <button id="menuBtn" aria-label="Menu" hidden><i></i></button>
-  <div id="padNote" hidden></div>
+  <button id="padNote" hidden></button>
   <section id="title">
     <h1>Bram and Pip</h1>
     <p>Lord Grumble stole the stars and locked himself in his castle. <b>Bram</b> is the ladder, the weight, the sword and the shield. <b>Pip</b> climbs, squeezes and pulls the levers. Go get them back.</p>
@@ -89,6 +89,7 @@ h1{margin:0;font-size:clamp(38px,11vmin,92px);line-height:.95;font-weight:800;co
   <section class="card" id="pause" hidden><div><h2>Paused</h2>
     <button class="go" id="resume">Keep playing</button>
     <button class="alt" id="restart">Restart level</button>
+    <button class="alt" id="hold" hidden></button>
     <button class="alt" id="mute">Sound: on</button>
     <button class="alt" id="home">All levels</button>
     <button class="alt leave" hidden>Back to the arcade</button></div></section>
@@ -1081,17 +1082,28 @@ addEventListener('keyup',e=>{const k=MAP[e.code];if(k){kb.delete(k);sync()}});
 addEventListener('blur',()=>{kb.clear();touchHeld.clear();sync()});
 /* Controllers. Two of them: one each. One of them (or two Joy-Cons joined): the left half is Bram, the right half is Pip.
    Bottom or right button = sword / jump.  Left or top button = shield / lever. */
-let padMode=false,padWas={},padCount=0;
+let padMode=false,padWas={},padCount=0,padIds='';
+/* How the controllers are held. Joined Joy-Cons report both sticks as if upright, so holding them sideways means turning each
+   stick a quarter: the left one one way, the right one the other. Two separate controllers already report sideways themselves. */
+const joined=()=>padCount===1,sideways=()=>joined()?(save.side1??/joy-?\s?con/i.test(padIds)):(save.side2??true);
+function holdText(){const t='Controllers: held '+(sideways()?'sideways':'upright');$('padNote').textContent=t+'. Tap to change';$('hold').textContent=t;$('padNote').hidden=$('hold').hidden=!padCount}
+const flipHold=()=>{const v=!sideways();save[joined()?'side1':'side2']=v;store.set(save);holdText()};$('hold').onclick=$('padNote').onclick=flipHold;
+/* stick and arrows of one controller (or one half), turned to match the grip: [left-right, up-down] */
+function steer(p,half,A,B){let x,y;
+  if(joined()){x=A(p,half*2);y=A(p,half*2+1);if(!sideways())return[x,y]}
+  else{x=A(p,0)||(B(p,15)?1:B(p,14)?-1:0);y=A(p,1)||(B(p,13)?1:B(p,12)?-1:0);if(sideways())return[x,y];half=/\(r\)|right/i.test(p.id)?1:/\(l\)|left/i.test(p.id)?0:half;half=1-half}
+  return half?[-y,x]:[y,-x]}
 function pads(){let l=[];try{l=[...navigator.getGamepads()].filter(p=>p&&p.connected!==false&&p.buttons.length>1)}catch(e){}
-  if(l.length!==padCount){padCount=l.length;const n=l.length;$('padNote').hidden=!n;$('padNote').textContent=n>1?'2 controllers ready: one each':'1 controller ready: left half is Bram, right half is Pip';if(!n&&padMode){padMode=false;layout()}}
+  if(l.length!==padCount){padCount=l.length;const n=l.length;padIds=l.map(p=>p.id||'').join(' ');holdText();if(!n&&padMode){padMode=false;layout()}}
   if(!l.length){if(pad.size){pad.clear();sync()}return}
   pad.clear();const now={};const one=l.length===1,team=one?[l[0],l[0]]:save.swap?[l[1],l[0]]:l;
   const B=(p,...n)=>n.some(k=>p.buttons[k]&&(p.buttons[k].pressed||p.buttons[k].value>.5)),A=(p,k)=>{const v=p.axes[k];return Math.abs(v)>.4?Math.sign(v):0};
   team.slice(0,2).forEach((p,i)=>{let x=0,a,b;
-    if(one){x=A(p,i?2:0);a=i?B(p,0,1):B(p,13,15);b=i?B(p,2,3,5,7):B(p,12,14,4,6)}
-    else{x=A(p,0)||(B(p,15)?1:B(p,14)?-1:0);a=B(p,0,1);b=B(p,2,3,4,5,6,7)}
+    x=steer(p,one?i:l.indexOf(p),A,B)[0];
+    if(one){const s=sideways();a=i?B(p,0,1):s?B(p,14,12):B(p,13,15);b=i?B(p,2,3,5,7):s?B(p,13,15,4,6):B(p,12,14,4,6)}
+    else{a=B(p,0,1);b=B(p,2,3,4,5,6,7)}
     if(x<0)pad.add(i+'l');if(x>0)pad.add(i+'r');if(i?b:a)pad.add(i+'a');if(i?a:b)pad.add(i+'b')});
-  for(const p of l){if(B(p,0,1))now.ok=1;if(B(p,8,9))now.start=1;const x=A(p,0)||(B(p,15)?1:B(p,14)?-1:0),y=A(p,1)||(B(p,13)?1:B(p,12)?-1:0);if(y>0)now.down=1;if(y<0)now.up=1;if(x>0||y>0)now.next=1;if(x<0||y<0)now.prev=1}
+  for(const[p,h]of one?[[l[0],0],[l[0],1]]:l.map((p,i)=>[p,i])){if(B(p,0,1)||one&&sideways()&&B(p,14,12))now.ok=1;if(B(p,8,9))now.start=1;let[x,y]=steer(p,h,A,B);if(one&&!sideways()&&!h){x=x||(B(p,15)?1:B(p,14)?-1:0);y=y||(B(p,13)?1:B(p,12)?-1:0)}if(y>0)now.down=1;if(y<0)now.up=1;if(x>0||y>0)now.next=1;if(x<0||y<0)now.prev=1}
   const tap=k=>now[k]&&!padWas[k],hitKey={start:tap('start'),ok:tap('ok'),next:tap('next'),prev:tap('prev'),row:tap('down')?1:tap('up')?-1:0};padWas=now;
   if((pad.size||now.ok)&&!padMode){padMode=true;layout()}
   if(mode==='play'){if(hitKey.start)return pause();sync();return}
