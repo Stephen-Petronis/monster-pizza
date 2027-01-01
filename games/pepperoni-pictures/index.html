@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pepperoni Pictures</title>
-<meta name="claude:search" content="A cartoon animation studio for kids. Two mad lib stories teach it, an escape and an upside down prank day: pick the star, the place, the troublemaker and how it ends, one tap at a time. Or build scenes on a storyboard: frame the shot, drop characters and props on the timeline, and chain canned moves that time themselves. Camera shots, faces, talking, parallax scenery, and saving as a video. Yellow and tomato, like 90s console cartoon makers.">
+<meta name="claude:search" content="A cartoon animation studio for kids. Three mad lib episodes teach it (an escape, a haunted mansion maze, an upside down prank day): pick the star, the place, the troublemaker and how it ends, one tap at a time. Or build scenes on a storyboard: frame the shot, drop characters and props on the timeline, and chain canned moves that time themselves. Camera shots, faces, talking, parallax scenery, and saving as a video. Yellow and tomato, like 90s console cartoon makers.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap">
 <style>
@@ -159,7 +159,7 @@ body[data-view=story] #app,body[data-view=scene] #story{display:none}
  <button class="btn" id="undo2" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M8 4L3 9l5 5M3 9h11a6 6 0 010 12h-3"/></svg></button>
  <button class="btn hot" id="watch"><svg viewBox="0 0 24 24"><path d="M3 4h18v12H3zM8 20h8M10 8l4 2-4 2z"/></svg>Watch</button>
 </header>
-<div id="posters"><button class="poster" id="poster"><canvas width="960" height="400"></canvas><span><b>Help! Run!</b><small></small></span></button><button class="poster" id="poster2"><canvas width="960" height="400"></canvas><span><b>Upside Down!</b><small></small></span></button></div>
+<div id="posters"><button class="poster" id="poster"><canvas width="960" height="400"></canvas><span><b>Help! Run!</b><small></small></span></button><button class="poster" id="poster3"><canvas width="960" height="400"></canvas><span><b>Haunted Mansion</b><small></small></span></button><button class="poster" id="poster2"><canvas width="960" height="400"></canvas><span><b>Upside Down!</b><small></small></span></button></div>
 <div id="cards"></div>
 <h2 id="ask"></h2><div id="beats"></div>
 </main>
@@ -196,7 +196,7 @@ body[data-lesson] #ptitle{font-size:24px;padding:4px 0}
 .poster{display:block;width:100%;position:relative;margin:2px 0 14px;border:3px solid var(--ink);border-radius:18px;overflow:hidden;text-align:left}
 .poster canvas{display:block;width:100%;height:clamp(130px,34vw,300px);object-fit:cover;object-position:50% 75%}
 .poster span{position:absolute;left:12px;top:10px;font-weight:900;font-size:16px}.poster b{display:block;font:400 clamp(28px,7vw,48px)/1 "Lilita One",Impact,sans-serif}
-#posters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;margin:2px 0 14px}.poster{margin:0!important}
+#poster3 b{color:#fff;text-shadow:0 2px 0 var(--ink)}#posters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;margin:2px 0 14px}.poster{margin:0!important}
 </style>
 <svg id="hand" viewBox="0 0 28 32" hidden><path d="M9 15V4.500a2.500 2.500 0 015 0V13l7.500 1.800c2 .5 3 2 2.700 4L23 26c-.4 2.500-2 4-4.500 4H13c-2 0-3.300-.7-4.400-2.300L3.500 20.500c-1.700-2.600 1.300-4.700 3.300-2.700z"/></svg>
 <div class="over" id="theater" hidden><div id="screen" style="display:contents"></div><div id="msg" role="status"></div><div id="showbtns"><button class="btn hot" id="again">Play again</button><button class="btn" id="rec">Make a video</button><button class="btn" id="save" hidden>Save video</button><button class="btn" id="close">Back to studio</button></div></div>
@@ -509,6 +509,45 @@ const SCENES={
     [1.7,c=>{for(let i=0;i<8;i++)wrap(c,i*200+60,()=>{c.fillStyle='#1f1535';c.fillRect(-90,H-24,200,9);for(let k=-80;k<110;k+=32){c.beginPath();c.moveTo(k,H);c.lineTo(k,H-50);c.lineTo(k+7,H-62);c.lineTo(k+14,H-50);c.lineTo(k+14,H);c.fill()}})}]
   ]}
 };
+/* ---- the haunted mansion ---- */
+const rect=(c,col,x,y,w,h,rad=0)=>{c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,rad);c.fill()},line=(c,w=5)=>{c.lineWidth=w;c.strokeStyle=INK;c.stroke()};
+function room(c,wall,stripe,wood,floor){rect(c,wall,0,0,TW,410);for(let x=0;x<TW;x+=80){rect(c,stripe,x,0,40,330);c.fillStyle='rgba(255,255,255,.06)';for(let y=40;y<310;y+=90)c.fill(ell(x+20,y,9,14))}rect(c,wood,0,318,TW,92);c.fillStyle='rgba(0,0,0,.18)';for(let x=0;x<TW;x+=80)c.fillRect(x+8,334,64,62);rect(c,'rgba(255,255,255,.16)',0,318,TW,7);rect(c,floor,0,410,TW,130);c.fillStyle='rgba(0,0,0,.16)';for(let y=0;y<4;y++)c.fillRect(0,410+y*y*9+y*14,TW,3);for(let i=0;i<22;i++)c.fillRect(i*73+i%3*20,410+i%4*30,3,26)}
+function gothic(c,x,y,w,h,glow='#31406f'){const k=new Path2D();k.moveTo(x-w/2,y+h);k.lineTo(x-w/2,y+w*.4);k.quadraticCurveTo(x-w/2,y,x,y-w*.25);k.quadraticCurveTo(x+w/2,y,x+w/2,y+w*.4);k.lineTo(x+w/2,y+h);k.closePath();c.fillStyle=glow;c.fill(k);c.save();c.clip(k);if(glow==='#31406f'){c.fillStyle='#fff4cf';c.fill(ell(x+w*.15,y+h*.3,w*.17,w*.17))}c.fillStyle=INK;c.fillRect(x-2.500,y-w,5,h+w);c.fillRect(x-w,y+h*.5,w*2,5);c.restore();c.lineWidth=7;c.strokeStyle='#2a1b38';c.stroke(k)}
+function hauntDoor(c,x,col,icon,y=410,k=1){c.save();c.translate(x,y);c.scale(k,k);rect(c,'#2a1b38',-62,-204,124,204,[58,58,0,0]);rect(c,col,-50,-192,100,192,[48,48,0,0]);c.fillStyle='rgba(0,0,0,.2)';c.fillRect(-36,-130,30,54);c.fillRect(8,-130,30,54);c.fillRect(-36,-64,30,54);c.fillRect(8,-64,30,54);c.fillStyle='#ffc928';c.fill(ell(37,-88,6,6));
+  if(icon){rect(c,'#fff0c9',-34,-254,68,44,8);c.lineWidth=4;c.strokeStyle=INK;c.strokeRect(-32,-252,64,40);c.save();c.translate(0,-232);icon(c);c.restore()}c.restore()}
+const ICON={pot(c){rect(c,'#57406f',-15,-6,30,18,5);rect(c,'#57406f',-20,-9,40,5,2);c.strokeStyle='#4caf43';c.lineWidth=3;c.beginPath();c.moveTo(-5,-12);c.quadraticCurveTo(-1,-16,-5,-20);c.moveTo(6,-12);c.quadraticCurveTo(10,-16,6,-20);c.stroke()},book(c){rect(c,'#c9302f',-18,-11,36,22,3);rect(c,'#fff',-15,-9,14,18);rect(c,'#fff',1,-9,14,18)},bat(c){c.fillStyle=INK;c.beginPath();c.moveTo(0,-4);c.quadraticCurveTo(-10,-16,-25,-7);c.quadraticCurveTo(-16,-4,-14,6);c.quadraticCurveTo(-7,1,0,9);c.quadraticCurveTo(7,1,14,6);c.quadraticCurveTo(16,-4,25,-7);c.quadraticCurveTo(10,-16,0,-4);c.fill()},bed(c){rect(c,'#7a4a2c',-22,-12,5,26);rect(c,'#3d9be0',-18,-2,38,11,3);rect(c,'#fff',-16,-7,13,7,3)}};
+function portrait(c,x,y,skin,f){rect(c,'#b98524',x-38,y-48,76,96,6);rect(c,'#3d2b52',x-29,y-39,58,78);c.fillStyle='#22163a';c.fill(ell(x,y+38,24,20));c.fillStyle=skin;c.fill(ell(x,y,17,21));c.fillStyle='#fff';for(const q of[-7,7])c.fill(ell(x+q,y-4,5,5.500));c.fillStyle=INK;for(const q of[-7,7])c.fill(ell(x+q+f*2,y-4,2.300,2.300));rect(c,INK,x-7,y+9,14,3)}
+function candle(c,x,y){rect(c,'#b98524',x-14,y+22,28,7,3);rect(c,'#fff4dc',x-5,y,10,24,2);c.fillStyle='rgba(255,201,40,.2)';c.fill(ell(x,y-9,42,42));c.fillStyle='#ffc928';c.fill(ell(x,y-9,5,10));c.fillStyle='#fff';c.fill(ell(x,y-6,2.500,5))}
+function web(c,x,y,d){c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2;for(let i=0;i<4;i++){const a=i*PI/6;c.beginPath();c.moveTo(x,y);c.lineTo(x+d*Math.cos(a)*96,y+Math.sin(a)*96);c.stroke()}for(const q of[30,58,86]){c.beginPath();for(let i=0;i<4;i++){const a=i*PI/6;c.lineTo(x+d*Math.cos(a)*q,y+Math.sin(a)*q)}c.stroke()}}
+Object.assign(SCENES,{
+  mansion:{name:'Haunted mansion',layers:[
+    [0,c=>{grad(c,'#1b2150','#7b5a93',440);c.fillStyle='#fff4cf';c.fill(ell(790,105,58,58));c.fillStyle='#eadfae';for(const[x,y,k]of[[770,90,11],[812,124,14]])c.fill(ell(x,y,k,k))}],
+    [.06,c=>{for(let i=0;i<5;i++)wrap(c,i*330,()=>cloud(c,80+i%3*50,1.100,'rgba(60,50,105,.75)'))}],
+    [1,c=>{c.fillStyle='#4a5a3a';c.fillRect(0,408,TW,H);c.fillStyle='#3c4a30';for(let i=0;i<14;i++)c.fill(ell(i*120+40,450+i%3*30,54,8));
+      const X=480;rect(c,'#4b3a66',X-210,170,420,240);rect(c,'#3f3059',X-290,120,110,290);rect(c,'#3f3059',X+180,120,110,290);c.fillStyle='#2a1d44';for(const[x,w,y,h]of[[X-235,150,124,96],[X+235,150,124,96],[X,300,174,120]]){c.beginPath();c.moveTo(x-w/2,y);c.quadraticCurveTo(x-w*.1,y-h*.3,x,y-h);c.quadraticCurveTo(x+w*.1,y-h*.3,x+w/2,y);c.fill()}
+      c.fillStyle='rgba(0,0,0,.14)';for(let y=190;y<400;y+=22)c.fillRect(X-210,y,420,3);
+      for(const x of[X-235,X+235])for(const y of[165,270])gothic(c,x,y,44,64,'#ffc928');for(const x of[X-130,X+130]){gothic(c,x,205,46,62,'#ffc928');gothic(c,x,312,46,62,'#ffc928')}gothic(c,X,104,34,38,'#ffc928');
+      rect(c,'#6b5a86',X-78,262,156,16,4);rect(c,'#6b5a86',X-70,278,12,130);rect(c,'#6b5a86',X+58,278,12,130);hauntDoor(c,X,'#a8332a',null,404,.58);rect(c,'#8b7aa6',X-84,402,168,12,3);
+      c.fillStyle='#a89aa8';c.beginPath();c.moveTo(X-44,414);c.lineTo(X+44,414);c.bezierCurveTo(X+70,460,X+20,480,X+120,540);c.lineTo(X-230,540);c.bezierCurveTo(X-120,480,X-40,470,X-44,414);c.fill();
+      for(const x of[90,1180])wrap(c,x,()=>{c.strokeStyle='#22163a';c.lineCap='round';const br=(x,y,a,l,w)=>{const A=x+Math.sin(a)*l,Y=y-Math.cos(a)*l;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(A,Y);c.stroke();if(w>5){br(A,Y,a-.6,l*.68,w*.6);br(A,Y,a+.55,l*.68,w*.6)}};br(0,425,.05,92,22)});
+      for(const[x,y]of[[820,446],[890,462],[1300,450]])wrap(c,x,()=>{rect(c,'#a5a0b4',-21,y-58,42,58,[21,21,0,0]);rect(c,'#837d96',-3.500,y-46,7,24);rect(c,'#837d96',-10,y-40,20,6)})}]]},
+  foyer:{name:'Mansion hall',layers:[[1,c=>{room(c,'#5b3a6e','#64417a','#3f2536','#6b4432');for(const x of[0,1280])wrap(c,x,()=>{});
+      portrait(c,290,150,'#b9d3a0',1);portrait(c,690,120,'#d9c2e0',-1);gothic(c,480,60,84,120);web(c,0,0,1);web(c,960,0,-1);candle(c,205,210);candle(c,765,210);
+      rect(c,'#8a5530',556,252,210,14,3);rect(c,'#4f2f22',566,266,200,144);for(let i=0;i<9;i++){const x=356+i*24,y=392-i*16;rect(c,'#8a5530',x,y,230-i*6,16);rect(c,'#c9302f',x+3,y,30,16)}rect(c,'#c9302f',572,246,180,9,3);c.strokeStyle='#3a2230';c.lineWidth=9;c.beginPath();c.moveTo(352,330);c.lineTo(566,186);c.lineTo(766,186);c.stroke();c.lineWidth=5;for(let i=0;i<9;i++){c.beginPath();c.moveTo(366+i*24,390-i*16);c.lineTo(366+i*24,322-i*16);c.stroke()}for(let i=0;i<8;i++){c.beginPath();c.moveTo(580+i*25,250);c.lineTo(580+i*25,188);c.stroke()}
+      hauntDoor(c,120,'#4f7a4a',ICON.pot);hauntDoor(c,862,'#3c5f93',ICON.book);hauntDoor(c,1280,'#a8332a',null)}]]},
+  upstairs:{name:'Upstairs',layers:[[1,c=>{room(c,'#3f4a78','#465284','#2f2a48','#5a4058');portrait(c,360,160,'#a9c5d8',1);portrait(c,600,160,'#e0c3a4',-1);gothic(c,480,110,80,130);candle(c,262,190);candle(c,698,190);web(c,0,0,1);web(c,960,0,-1);hauntDoor(c,130,'#6a5140',ICON.bat);hauntDoor(c,830,'#7a4a86',ICON.bed);hauntDoor(c,1240,'#a8332a',null);rect(c,'#c9302f',0,440,TW,60);rect(c,'#ffc928',0,446,TW,4);rect(c,'#ffc928',0,490,TW,4)}]]},
+  kitchen:{name:'Spooky kitchen',layers:[[1,c=>{room(c,'#51705a','#597a63','#3b4a3c','#7d7466');for(let x=0;x<TW;x+=65)for(let y=420;y<540;y+=40)if((x/65+(y-420)/40)%2<1)rect(c,'rgba(255,255,255,.1)',x,y,65,40);gothic(c,150,90,80,120);rect(c,'#6b4432',300,128,380,12,3);for(const[x,k]of[[330,'#e3371e'],[375,'#6cc24a'],[420,'#58b9f0'],[465,'#d9b8ff'],[560,'#ffd84d'],[610,'#f57fb0'],[650,'#6cc24a']]){rect(c,k,x-14,92,28,36,7);rect(c,'#3a2230',x-9,84,18,9,2);c.fillStyle='rgba(255,255,255,.3)';c.fill(ell(x-5,106,3,10))}
+      rect(c,'#7a4a3a',800,40,170,370);rect(c,'#2a1b38',825,250,120,160,[60,60,0,0]);c.fillStyle='#f7a04b';for(const[x,k]of[[860,40],[886,58],[912,38]]){c.beginPath();c.moveTo(x-20,410);c.quadraticCurveTo(x-16,410-k*.6,x,410-k);c.quadraticCurveTo(x+16,410-k*.6,x+20,410);c.fill()}
+      c.fillStyle='rgba(120,230,90,.25)';c.fill(ell(520,300,120,84));c.fillStyle='#2e2640';c.fill(ell(520,372,86,62));rect(c,'#2e2640',436,318,168,20,10);c.fillStyle='#8fe34f';c.fill(ell(520,322,74,13));c.fillStyle='#c9ff8a';for(const[x,y,k]of[[480,314,9],[540,308,12],[572,318,7],[508,300,6]])c.fill(ell(x,y,k,k));rect(c,'#2e2640',456,420,14,20);rect(c,'#2e2640',570,420,14,20);web(c,0,0,1);web(c,960,0,-1)}]]},
+  library:{name:'Spooky library',layers:[[1,c=>{room(c,'#4d3a5e','#553f68','#3a2638','#5f3a3a');const k=['#c9302f','#3d9be0','#4caf43','#ffc928','#a83a92','#f0803f','#efe4ff'],q=rng(5);for(const x0 of[20,690,1000,1300]){rect(c,'#3a2230',x0,50,250,360);for(let y=66;y<390;y+=84){rect(c,'#1f1426',x0+12,y,226,70);let x=x0+16;while(x<x0+216){const w=13+q()*14,h=44+q()*22;rect(c,k[q()*7|0],x,y+70-h,w,h,2);x+=w+2}}}
+      gothic(c,480,70,110,170);candle(c,340,210);candle(c,620,210);rect(c,'#7a4a2c',452,330,56,100);c.fillStyle='#8a5530';c.beginPath();c.moveTo(418,330);c.lineTo(542,330);c.lineTo(530,304);c.lineTo(430,304);c.fill();c.fillStyle='rgba(160,120,255,.35)';c.fill(ell(480,284,96,66));c.fillStyle='#fff';c.beginPath();c.moveTo(480,300);c.quadraticCurveTo(456,282,430,292);c.lineTo(434,312);c.quadraticCurveTo(460,304,480,318);c.quadraticCurveTo(500,304,526,312);c.lineTo(530,292);c.quadraticCurveTo(504,282,480,300);c.fill();line(c,4);c.fillStyle='#d9b8ff';for(const[x,y]of[[450,262],[510,250],[480,232],[534,270],[424,246]])star(c,x,y,7,'#d9b8ff')}]]},
+  attic:{name:'Spooky attic',layers:[[1,c=>{rect(c,'#4a3a3a',0,0,TW,410);c.fillStyle='rgba(0,0,0,.2)';for(let x=0;x<TW;x+=54)c.fillRect(x,0,4,410);rect(c,'#6b4c3c',0,410,TW,130);c.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<4;y++)c.fillRect(0,420+y*32,TW,3);c.fillStyle='#2f2230';c.beginPath();c.moveTo(0,0);c.lineTo(330,0);c.lineTo(0,300);c.moveTo(960,0);c.lineTo(630,0);c.lineTo(960,300);c.fill();rect(c,'#2f2230',0,22,960,22);gothic(c,480,120,96,120);
+      for(const[x,y,k]of[[260,52,1.200],[340,50,1],[400,52,1.100],[570,50,1.200],[650,52,1],[720,54,1.200]]){c.save();c.translate(x,y);c.scale(k,-k);c.scale(1.300,1.300);ICON.bat(c);c.restore();c.fillStyle='#ffc928';c.fill(ell(x-4,y+5,2.500,2.500));c.fill(ell(x+4,y+5,2.500,2.500))}
+      for(const[x,w,h,k]of[[40,150,90,'#b98a58'],[70,90,60,'#a87a4a'],[780,130,80,'#b98a58'],[1100,140,90,'#a87a4a']]){const y=k==='#a87a4a'&&x===70?320:410;rect(c,k,x,y-h,w,h,4);line(c,4);rect(c,'rgba(255,255,255,.3)',x+w/2-10,y-h,20,h)}web(c,60,190,1);web(c,900,190,-1)}]]},
+  bedroom:{name:'Spooky bedroom',layers:[[1,c=>{room(c,'#6a3f63','#73466c','#43283f','#5b3d55');gothic(c,170,80,90,140);portrait(c,780,150,'#b9d3a0',-1);candle(c,880,230);rect(c,'#3a2230',330,180,22,240);rect(c,'#3a2230',668,180,22,240);c.fillStyle='#7d1f3a';c.beginPath();c.moveTo(316,176);c.lineTo(704,176);for(let i=0;i<8;i++)c.quadraticCurveTo(704-i*48.500-24,236,704-(i+1)*48.500,200);c.fill();line(c,4);rect(c,'#3a2230',340,250,340,90,[40,40,0,0]);rect(c,'#1f1426',346,392,328,26);c.fillStyle='#ffc928';for(const x of[430,452,560,582])c.fill(ell(x,404,4,5));rect(c,'#3d6fb0',338,336,344,60,14);rect(c,'#fff',356,316,90,34,14);line(c,4);rect(c,'rgba(255,255,255,.2)',338,352,344,10);web(c,0,0,1);web(c,960,0,-1)}]]},
+  hallway:{name:'Long hallway',layers:[[1,c=>{room(c,'#4a3f78','#514684','#33284a','#5a3f4e');rect(c,'#a8332a',0,436,TW,70);rect(c,'#ffc928',0,442,TW,5);rect(c,'#ffc928',0,494,TW,5);for(let i=0;i<4;i++){const x=i*400;wrap(c,x+110,()=>hauntDoor(c,0,['#4f7a4a','#3c5f93','#a8332a','#7a4a86'][i],null,410,.95));wrap(c,x+250,()=>portrait(c,0,150,['#b9d3a0','#d9c2e0','#a9c5d8','#e0c3a4'][i],i%2?1:-1));wrap(c,x+350,()=>candle(c,0,200))}}],
+    [1.700,c=>{for(const x of[300,1100])wrap(c,x,()=>{rect(c,'#1f1535',-16,300,32,250);rect(c,'#1f1535',-34,290,68,16,6);c.fillStyle='#1f1535';c.fill(ell(0,262,26,34))})}]]}
+});
 const tiles={};
 let big=[];
 function sceneTiles(id,sc=SS){const k=id+sc;if(sc===SS&&big[0]!==k){big=[k,...big.filter(x=>x!==k)];for(const o of big.splice(2)){tiles[o]?.forEach(l=>l.c.width=l.c.height=0);delete tiles[o]}}return tiles[k]||(tiles[k]=SCENES[id].layers.map(([f,d])=>{const c=document.createElement('canvas');c.width=(f?TW:W)*sc;c.height=H*sc;const x=c.getContext('2d');x.scale(sc,sc);d(x);return{f,c}}))}
@@ -587,7 +626,8 @@ const fit=f=>{const z=clamp(f.z,1,3.5),w=W/2/z,h=H/2/z;return{z,x:clamp(f.x,w,W-
 const shot=(z=1,x=W/2,y=H/2,dur=3)=>({id:uid(),...fit({z,x,y}),dur});
 // a close shot can follow somebody: it re-aims at them every frame
 function aimed(b,t){const A=b.on&&Z.actors.find(a=>a.id===b.on);if(!A)return b;const st=at(A,t);return st.act==='off'?b:frameOn(st,DEF[A.ch],b.z)}
-function lens(t){let T=0;const L=Z.cam;for(let i=0;i<L.length;i++){const b=L[i];if(t<T+b.dur||i===L.length-1){const p=L[i-1]&&aimed(L[i-1],t),q=aimed(b,t),k=b.glide&&p?ease(clamp((t-T)/Math.min(b.dur,CONFIG.glide),0,1)):1;return k<1?{z:lerp(p.z,q.z,k),x:lerp(p.x,q.x,k),y:lerp(p.y,q.y,k)}:q}T+=b.dur}return{z:1,x:W/2,y:H/2}}
+function lens(t){let T=0;t+=.02;   // a cut lands on its own frame despite rounding
+  const L=Z.cam;for(let i=0;i<L.length;i++){const b=L[i];if(t<T+b.dur||i===L.length-1){const p=L[i-1]&&aimed(L[i-1],t),q=aimed(b,t),k=b.glide&&p?ease(clamp((t-T)/Math.min(b.dur,CONFIG.glide),0,1)):1;return k<1?{z:lerp(p.z,q.z,k),x:lerp(p.x,q.x,k),y:lerp(p.y,q.y,k)}:q}T+=b.dur}return{z:1,x:W/2,y:H/2}}
 const frameOn=(st,C,z)=>{const p=turned(st,C,{x:st.x+st.dir*14*st.s,y:st.y-tall(C)*st.s*(z>2?C.prop?.8:.88:z>1.1&&st.s>1.3?.72:.55)},1);return fit({z,...p})};
 // turns a point around somebody's middle: 1 follows their tilt, -1 undoes it
 function turned(o,C,p,way){const a=(o.r||0)*PI/180*way,my=o.y-tall(C)/2*o.s,dx=p.x-o.x,dy=p.y-my;return a?{x:o.x+dx*Math.cos(a)-dy*Math.sin(a),y:my+dx*Math.sin(a)+dy*Math.cos(a)}:{x:p.x,y:p.y}}
@@ -672,9 +712,9 @@ function handles(c,s){
   const k=knob(s),R=kr(),disc=(o,col,paint)=>{const e=ell(o.x,o.y,R,R);c.fillStyle=col;c.fill(e);c.strokeStyle=INK;c.lineWidth=5;c.stroke(e);c.save();c.translate(o.x,o.y);c.scale(R/24,R/24);c.strokeStyle='#fff';c.lineWidth=4.500;c.lineJoin='round';c.beginPath();paint();c.stroke();c.restore()};
   if(!LS||LS.want==='size')disc(k,'#e3371e',()=>{c.moveTo(-9,9);c.lineTo(9,-9);c.moveTo(0,-10);c.lineTo(10,-10);c.lineTo(10,0);c.moveTo(0,10);c.lineTo(-10,10);c.lineTo(-10,0)});
   if(!LS||LS.want==='turn'){disc(knob(s,'turn'),'#1b7fd6',()=>{c.arc(0,1,10,-.5,-PI*1.75,true);c.moveTo(10.500,-12);c.lineTo(9,-3);c.lineTo(0,-4)});
-  }if(!LS||LS.want==='flip'){disc(knob(s,'flip'),'#2a9d5c',()=>{c.moveTo(-4,-8);c.lineTo(-13,0);c.lineTo(-4,8);c.moveTo(4,-8);c.lineTo(13,0);c.lineTo(4,8);c.moveTo(0,-11);c.lineTo(0,11)});
+  }if(!LS||KNOBS[LS.want]==='flip'){disc(knob(s,'flip'),'#2a9d5c',()=>{c.moveTo(-4,-8);c.lineTo(-13,0);c.lineTo(-4,8);c.moveTo(4,-8);c.lineTo(13,0);c.lineTo(4,8);c.moveTo(0,-11);c.lineTo(0,11)});
     const n=s.g?Math.abs(s.g.to.r-s.g.from.r)/360:0;if(n>=1){const txt=`${Math.round(n*10)/10} ${n===1?'spin':'spins'}`;c.font='900 26px Nunito,sans-serif';c.textAlign='center';const m=p.y-tall(C)/2*p.s;c.lineWidth=8;c.strokeStyle=INK;c.lineJoin='round';c.strokeText(txt,p.x,m);c.fillStyle='#fff';c.fillText(txt,p.x,m)}}
-  c.restore();if(LS&&!drag){const t=performance.now()/1000,w=LS.want,o=knob(s,w),u=calm?0:ease(clamp((t%2)/1.4,0,1)),my=p.y-tall(C)/2*p.s,a=u*2.4;c.save();c.globalAlpha=t%2>1.7&&!calm?0:1;if(w==='turn')handAt(c,p.x+(o.x-p.x)*Math.cos(a)-(o.y-my)*Math.sin(a),my+(o.x-p.x)*Math.sin(a)+(o.y-my)*Math.cos(a));else if(w==='flip'){c.globalAlpha=1;handAt(c,o.x,o.y+Math.abs(Math.sin(t*4))*14)}else handAt(c,o.x+u*70,o.y-u*80);c.restore()}
+  c.restore();if(LS&&!drag){const t=performance.now()/1000,w=KNOBS[LS.want],o=knob(s,w),u=calm?0:ease(clamp((t%2)/1.4,0,1)),my=p.y-tall(C)/2*p.s,a=u*2.4;c.save();c.globalAlpha=t%2>1.7&&!calm?0:1;if(w==='turn')handAt(c,p.x+(o.x-p.x)*Math.cos(a)-(o.y-my)*Math.sin(a),my+(o.x-p.x)*Math.sin(a)+(o.y-my)*Math.cos(a));else if(w==='flip'){c.globalAlpha=1;handAt(c,o.x,o.y+Math.abs(Math.sin(t*4))*14)}else handAt(c,o.x+u*70,o.y-u*80);c.restore()}
 }
 function curtain(c,t,T){
   c.save();c.textAlign='center';
@@ -759,7 +799,7 @@ let drag=null;
 stage.addEventListener('pointerdown',e=>{
   if(S.mode!=='edit')return;if(S.playing){if(!LS)stop();return}
   const p=pt(e);
-  if(LS){const m=picked();if(m&&KNOBS[LS.want]&&!LS.busy){const k=knob(m,LS.want);if(Math.hypot(p.x-k.x,p.y-k.y)<95){if(LS.want==='flip')return LS.on('flip');const o=m.g.b.to;drag={what:LS.want,o,p,o0:{...o},foot:{...spot(m)},A:m.A,moved:false};stage.setPointerCapture(e.pointerId)}return}if(!LS.zone||!m||!over(p,spot(m),DEF[m.A.ch],45))return;const o=m.g.b.to;drag={what:'end',o,p,o0:{...o},foot:{...o},A:m.A,moved:false};stage.setPointerCapture(e.pointerId);return}
+  if(LS){const m=picked();if(m&&KNOBS[LS.want]&&!LS.busy){const k=knob(m,KNOBS[LS.want]);if(Math.hypot(p.x-k.x,p.y-k.y)<95){if(KNOBS[LS.want]==='flip')return LS.on(LS.want);const o=m.g.b.to;drag={what:LS.want,o,p,o0:{...o},foot:{...spot(m)},A:m.A,moved:false};stage.setPointerCapture(e.pointerId)}return}if(!LS.zone||!m||!over(p,spot(m),DEF[m.A.ch],45))return;const o=m.g.b.to;drag={what:'end',o,p,o0:{...o},foot:{...o},A:m.A,moved:false};stage.setPointerCapture(e.pointerId);return}
   if(S.sel?.kind==='cam'){const b=Z.cam.find(b=>b.id===S.sel.block),q=aimed(b,S.t),cx=q.x+W/2/q.z,cy=q.y+H/2/q.z;drag={what:Math.hypot(p.x-cx,p.y-cy)<60?'zoom':'pan',b,p,o0:{...b,x:q.x,y:q.y},moved:false};stage.setPointerCapture(e.pointerId);return}
   let s=picked(),what=null;
   if(s){const near=w=>{const k=knob(s,w);return Math.hypot(p.x-k.x,p.y-k.y)},[d,w]=['size','turn','flip'].map(w=>[near(w),w]).sort((a,b)=>a[0]-b[0])[0];
@@ -775,7 +815,7 @@ stage.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e),d=drag;if
   if(d.b){if(d.what==='pan')delete d.b.on;const f=d.what==='pan'?{z:d.b.z,x:d.o0.x+p.x-d.p.x,y:d.o0.y+p.y-d.p.y}:{...d.o0,z:clamp(W/2/Math.max(60,p.x-d.o0.x),1,3.5)};Object.assign(d.b,fit(f));dirty=true;return}
   if(d.what==='turn'){const C=DEF[d.A.ch],my=d.foot.y-tall(C)/2*d.foot.s,ang=q=>Math.atan2(q.y-my,q.x-d.foot.x)*180/PI;d.r??=d.foot.r||0;let k=ang(p)-(d.last??ang(d.p));d.last=ang(p);if(k>180)k-=360;if(k<-180)k+=360;d.r=clamp(d.r+k,-1800,1800);const q=Math.round(d.r/90)*90;d.o.r=Math.abs(d.r-q)<9?q:Math.round(d.r/5)*5}
   else if(d.what==='size'){const r=q=>Math.hypot(q.x-d.foot.x,q.y-d.foot.y);d.o.s=Math.round(clamp(d.o0.s*r(p)/Math.max(20,r(d.p)),LS?.2:.3,LS?2.1:3)*100)/100}
-  else{d.o.x=Math.round(clamp(d.o0.x+p.x-d.p.x,-120,W+120));d.o.y=LS?G:Math.round(clamp(d.o0.y+p.y-d.p.y,120,640));if(LS)d.o.x=clamp(d.o.x,120,890)}
+  else{d.o.x=Math.round(clamp(d.o0.x+p.x-d.p.x,-120,W+120));d.o.y=LS&&!LS.zy?G:Math.round(clamp(d.o0.y+p.y-d.p.y,120,640));if(LS)d.o.x=clamp(d.o.x,120,890)}
   rev++;const s=picked();if(s&&s.g)S.t=S.end==='start'?s.g.t0:s.g.t1;dirty=true;timeline()});
 const drop=()=>{if(!drag)return;const m=drag.moved;drag=null;if(m){touch();ui();if(LS)LS.on(LS.want)}};
 stage.addEventListener('pointerup',drop);stage.addEventListener('pointercancel',drop);
@@ -1037,9 +1077,9 @@ const TWO={z:1.7,x:485,y:375};
 // what the friends decided; the finale reminds you, but never makes you
 const PLANS={"Let's get HUGE!":{does:'get huge',tip:'Tap a red plus, pick Grow, then pull the red dot.'},"Let's make them dance!":{does:'make them dance',tip:'Tap the red plus next to the bad guys and pick Wobble.'},"Let's scare them away!":{does:'scare them away',tip:'Tap a red plus, pick Talk, and type BOO!'}};
 // keeps somebody waiting until it is their turn
-const fill=(A,t)=>{const d=Math.round((t-endOf(A))*10)/10;if(d>=.1){A.blocks.push(B('stand',A.blocks.at(-1)?.f||'happy',{dur:d}));rev++}};
+const fill=(A,t)=>{if(A.gone)return;const d=Math.round((t-endOf(A))*10)/10;if(d>=.1){A.blocks.push(B('stand',A.blocks.at(-1)?.f||'happy',{dur:d}));rev++}};
 function finale(me){const N=nameOf(me.heroCh),F=FOES[me.foe];wrapUp(me,`${N} and the ${F}`,[`${N} was ${HERE[me.place]}.`,`The villain had an evil idea.`,`The ${F} came! They ran and ran.`,`${N} jumped over the hole.`,`${nameOf(me.helpCh)} came to help. The plan: ${PLANS[me.plan].does}!`])}
-const KNOBS={size:1,turn:1,flip:1};
+const KNOBS={size:'size',turn:'turn',flip:'flip',way:'flip'};
 let shoutAt=0;function shout(text,voice){shoutAt=performance.now();$('coach').hidden=false;$('coach').firstChild.textContent=text;$('coach').lastChild.style.display='none';speak(text,voice)}
 addEventListener('pointerdown',()=>{if(!LS&&performance.now()-shoutAt>400)$('coach').hidden=true},true);
 function KEY_(){return'pepperoni.shows'}
@@ -1073,7 +1113,7 @@ const TWIST=[
 const looks=()=>JSON.stringify(Z.actors.map(a=>[a.start,a.blocks.map(b=>[b.to,b.dir,b.a])]));
 /* ---------- The endings: one tap per beat. Who talks, who acts, and the camera is already in the right place ---------- */
 const close=(q,A)=>frameOn({...q,dir:q.dir||1},DEF[A.ch],clamp(2.5/q.s,1.15,3));
-const now=()=>Math.max(0,...Z.actors.map(endOf)),sync=()=>{const t=now();Z.actors.forEach(a=>fill(a,t));return t};
+const now=()=>Math.max(0,...Z.actors.filter(a=>!a.gone).map(endOf)),sync=()=>{const t=now();Z.actors.forEach(a=>fill(a,t));return t};
 const frameAt=(f,on)=>{const t=now();splice(Z.cam,t,{...shot(),...fit(f),on,dur:.4})};
 const wide=()=>frameAt({z:1,x:W/2,y:H/2}),zoomOn=A=>{const q=track(A).at(-1).to;frameAt(close(q,A),A.id)};
 const did=(A,...bs)=>{bs.forEach(b=>A.blocks.push(b));rev++};
@@ -1082,13 +1122,13 @@ const pickOf=(ch,f,list)=>list.map(([v,n,a])=>[v,n,(x,w,h,t)=>paintTile(x,w,h,ch
 const lineStep=(title,ask,lead,lines,f,pre)=>({want:'pick',words:1,title,say:ask,lead,pre,tiles:m=>lines(m).map(v=>[v,v]),apply(m,v){const t=sync(),A=lead(m);did(A,B('talk',f,{text:v}));return[t,now()]}});
 // both of them meet in the middle and celebrate
 function together(a,b,v){let t=sync();for(const A of[a,b]){const q=spotOf(A);if(Math.abs(q.s-1)>.05||near360(q.r)>5)did(A,B('grow','happy',{dur:.6,to:{x:q.x,y:G,s:1,r:Math.round(q.r/360)*360}}))}sync();
-  const x=spotOf(a).x;did(b,B('walk','happy',{dur:.7,dir:-1,to:{x:x+132,y:G,s:1}}));fill(a,now());a.blocks.at(-1).dir=1;a.blocks.at(-1).f='happy';
-  for(const[A,d]of[[a,1],[b,-1]])did(A,v==='five'?B('five','laugh',{dir:d}):v==='dance'?B('dance','laugh',{dir:d}):B('spin','laugh',{dir:d,dur:1.1,to:{...spotOf(A),r:spotOf(A).r+360*d}}));return[t,now()]}
+  const x=spotOf(a).x;const sd=spotOf(b).x<x?-1:1;did(b,B('walk','happy',{dur:.7,dir:-sd,to:{x:x+132*sd,y:G,s:1}}));fill(a,now());a.blocks.at(-1).dir=sd;a.blocks.at(-1).f='happy';
+  for(const[A,d]of[[a,sd],[b,-sd]])did(A,v==='five'?B('five','laugh',{dir:d}):v==='dance'?B('dance','laugh',{dir:d}):B('spin','laugh',{dir:d,dur:1.1,to:{...spotOf(A),r:spotOf(A).r+360*d}}));return[t,now()]}
 const myPlus=(lead,say,wrong,pre)=>({want:'plus',title:'Find MY red plus',lead,say,wrong,pre,all:1});
 const MEET=m=>pickOf(()=>m.heroCh,'laugh',[['five','High five'],['dance','Dance'],['spin','Spin']]);
 const meetStep=(ask)=>({want:'pick',title:'How do we celebrate?',say:ask,pre:wide,tiles:MEET,apply:(m,v)=>together(m.hero(),m.help(),v)});
 const everybody={want:'pick',title:'What does everybody do?',say:()=>'WIDE SHOT! Did everybody hear that?! Finger, what do we all do?',pre:wide,tiles:m=>pickOf(()=>m.helpCh,'happy',[['laugh','Laugh'],['cry','Cry'],['dance','Dance'],['sleep','Fall asleep','stand']]).map((o,i)=>i<3?o:[o[0],o[1],(x,w,h,t)=>paintTile(x,w,h,m.heroCh,'stand','sleepy',t)]),
-  apply(m,v){const t=sync();for(const A of Z.actors){if(A.ch===m.treat)continue;if(isProp(A.ch)){const q=spotOf(A);if(q.x<0||q.r%360)did(A,B('jump','happy',{dur:.9,dir:1,to:{x:A.start.x,y:A.start.y,s:1,r:Math.round(q.r/360)*360}}));did(A,v==='sleep'?B('slip','happy',{dur:2.600}):B('dance','happy',{dur:2.600}))}else did(A,v==='sleep'?B('stand','sleepy',{dur:2.800}):B(v,v==='cry'?'sad':'laugh',{dur:2.800}))}return[t,now()]}};
+  apply(m,v){const t=sync();for(const A of Z.actors){if(A.ch===m.treat||A.gone)continue;if(isProp(A.ch)){const q=spotOf(A);if(q.x<0||q.r%360)did(A,B('jump','happy',{dur:.9,dir:1,to:{x:A.start.x,y:A.start.y,s:1,r:Math.round(q.r/360)*360}}));did(A,v==='sleep'?B('slip','happy',{dur:2.600}):B('dance','happy',{dur:2.600}))}else did(A,v==='sleep'?B('stand','sleepy',{dur:2.800}):B(v,v==='cry'?'sad':'laugh',{dur:2.800}))}return[t,now()]}};
 const middleFoe=()=>foes()[1];
 const RUN_END={name:'The end',ending:1,done:()=>'THE END! Thank you, Finger! We could NOT have done it without you!',open(m){const z=scene(m,m.place);z.cut='wipe';m.mood='happy';cue(m,645,'mad',.7);m.hero().start.dir=-1;
     Z.actors.push({id:uid(),ch:m.helpCh,at:0,start:{x:810,y:G,s:1,dir:-1},blocks:[B('stand','mad',{dur:.7})]});[[110,466],[210,486],[310,466]].forEach(([x,y])=>foe(m,x,y,0,[B('stand','happy',{dur:.7})]))},steps:[
@@ -1119,11 +1159,71 @@ const TWIST_END={name:'Payback!',ending:1,done:()=>'THE END! Thank you, Finger! 
   lineStep('Make me say something silly!',()=>'One last close-up! I want the LAST word. Give me something SILLY to say!',m=>m.hero(),m=>[`I licked the ${TREATS[m.treat]}.`,'I think I am still upside down.','That burp was me.','My underpants are on my head!'],'sneaky',m=>zoomOn(m.hero())),
   everybody]};
 function wrapUp(me,title,notes){P.title=title;P.scenes.forEach((z,i)=>z.note=notes[i]??'And that is how it ends!');try{localStorage.removeItem(me.tale.save);localStorage.setItem(me.tale.made,'1')}catch{}leave(true);watch()}
+/* ---------- Episode 2: the haunted mansion. Far is small, close is big, and flip picks the way ---------- */
+const DOOR={x:480,y:412},creak=()=>{tone(210,330,.5,'sawtooth',.07);setTimeout(()=>tone(330,180,.6,'sawtooth',.07),480)};
+const goTo=(x,o={})=>B('walk','happy',{to:{x,y:G,s:1},...o});
+const sizeFix=(s0,say,oops)=>({want:'size',title:'Use the red button',pre:m=>{const A=m.hero(),q=spotOf(A);A.blocks.push(B('grow','scared',{dur:1,to:{...q,s:s0}}))},say:()=>say,ok:v=>v>=.8&&v<=1.3,oops,then(m){const b=m.hero().blocks.at(-1);b.to.s=1;b.f='happy';m.mood='happy'}});
+const HAUNT=[
+ {name:'The mansion',done:()=>'See that? Far away is SMALL. That is a movie secret. Do not tell anybody.',open(m){const z=scene(m,'mansion');z.bg.sky='rain';m.place='mansion';m.mood='happy'},steps:[
+   {want:'pick',title:'Who is brave enough?',say:()=>'It was a dark and stormy night... Psst! Finger! Who is brave enough to go in THERE?',tiles:()=>Object.keys(CAST).map(v=>[v,CAST[v].name,(x,w,h,t)=>paintTile(x,w,h,v,'stand','happy',t)]),apply(m,v){m.heroCh=v;cue(m,170,'happy',.6)}},
+   {want:'pick',title:'What did we lose?',say:()=>'Me?! I am not scared. YOU are scared. Why are we even here? Did we lose something in there?',tiles:()=>Object.keys(TREATS).map(v=>[v,cap(TREATS[v]),(x,w,h,t)=>paintTile(x,w,h,v,'stand','happy',t)]),apply(m,v){m.treat=v;m.mood='scared'}},
+   plus(m=>`My ${TREATS[m.treat]} is in THERE?! Ohhh no. Fine. But you are coming with me. Red plus!`),
+   {want:'pick',title:'What should I do?',say:()=>'Okay. Here we go. Nice and brave.',tiles:moveTiles('hide','walk','cry'),yes:['walk'],oops:{hide:'I LOVE this plan. But no. We have to go in.',cry:'I am not crying! It is RAINING! On my FACE!'},apply:m=>act(m,B('walk','scared',{to:{x:270,y:G,s:1}}))},
+   {want:'drop',title:'Drag me to the front door',say:()=>'Now drag me ALL the way up the path, right to that front door!',zone:DOOR.x,zy:DOOR.y,ok:(x,e)=>Math.abs(x-DOOR.x)<75&&Math.abs(e.y-DOOR.y)<42,oops:(x,e)=>e.y>DOOR.y+41?'UP the path! Drag me up to the red door!':'Almost! The red door is in the middle!',then(m){Object.assign(m.hero().blocks.at(-1).to,DOOR)}},
+   {want:'size',title:'Shrink me to fit the door',say:()=>'Umm. Finger? I am as big as the HOUSE! Things far away look SMALL. Push the red button IN until I fit the door!',ok:v=>v>=.34&&v<=.66,oops:v=>v>.66?'Still a giant! Smaller! I have to fit in that little door!':'Too tiny! Now I cannot reach the doorknob!',then(m){m.hero().blocks.at(-1).to.s=.5}}]},
+ {name:'Go inside',done:()=>'CREEEEAK! Why do doors always DO that?',open(m){const z=scene(m,'mansion');z.bg.sky='rain';Z.actors.push({id:uid(),ch:m.heroCh,at:0,start:{...DOOR,s:.5,dir:1},blocks:[B('stand','scared',{dur:.8})]});m.mood='scared'},steps:[
+   {want:'pick',wide:1,title:'Move the camera',say:()=>'This is the part where the camera gets REALLY close to my scared face. They always do that. Go on!',tiles:m=>{const A=m.hero(),c=frameOn(A.start,DEF[A.ch],3);return[['wide','Far away',{z:1,x:W/2,y:H/2}],['close','Close up',c]].map(([v,n,f])=>[v,n,(x,w,h)=>still(x,w,h,{...Z,cam:[{...fit(f),dur:1}]},.5)])},yes:['close'],oops:{wide:'I am a DOT! Nobody can see how brave I am! Closer!'},
+     apply(m){const A=m.hero();Z.cam=[shot(1,W/2,H/2,.7),{...shot(),...frameOn(A.start,DEF[A.ch],3),on:A.id,glide:true,dur:1.600}];fill(A,1.800);return[0,1.800]}},
+   {want:'pick',words:1,title:'What do I say?',say:()=>'Perfect. Now give me something brave to say.',tiles:lineTiles('I am NOT scared!','Hello? Is anybody home?','I really need to pee.'),apply:(m,v)=>act(m,B('talk','scared',{text:v}))},
+   {want:'next',title:'Here we go...',say:()=>'Okay. YOU open the door. I will stand behind you.',button:'Open the door',apply(m){const t=now();frameAt({z:1.500,x:480,y:330});const A=m.hero();creak();act(m,B('walk','scared',{dur:1,to:{x:480,y:402,s:.4}}));act(m,B('hide','scared',{dur:.5}));return[t,endOf(A)]}}]},
+ {name:'Which way?',done:m=>m.room==='kitchen'?'New rule. We do NOT eat glowing soup.':'New rule. We do NOT open glowing books.',open(m){scene(m,'foyer').cut='iris';cue(m,480,'scared',.6);m.mood='scared'},steps:[
+   {want:'way',title:'Which way?',ways:[['kitchen','Kitchen','kitchen'],['library','Library','library']],pre:m=>m.hero().blocks.push(goTo(690,{dur:1.200})),say:()=>'Two doors! Uh oh. I am facing the LIBRARY. Want the kitchen? Tap the green button to flip me. YOU pick!',
+     facing:(m,d)=>d<0?'The KITCHEN! Mmm. Something smells... green. Flip me again, or press GO!':'The LIBRARY! Books are not scary. Right? Flip me again, or press GO!',go(m,d){m.room=d<0?'kitchen':'library'}},
+   m=>({want:'next',title:m.room==='kitchen'?'Mmm, soup?':'Ooh, a book',pre(m){scene(m,m.room).cut='wipe';cue(m,200,'happy',.3);act(m,goTo(330));m.mood='happy'},say:()=>m.room==='kitchen'?'Soup! It is GLOWING. And bubbling. That means it is fresh! ...Should we?':'A magic book! It is GLOWING. It says DO NOT OPEN. ...Should we?',button:m.room==='kitchen'?'Taste the soup':'Open the book',
+     apply(m){const t=now(),A=m.hero();act(m,B('jump','laugh',{dur:.9,to:{x:380,y:G,s:1}}));tone(300,m.room==='kitchen'?1200:120,1,'sine',.25);act(m,B('grow','wow',{dur:1.200,to:{x:380,y:G,s:m.room==='kitchen'?1.950:.3}}));act(m,B('stand','wow',{dur:.7}));m.mood='wow';return[t,endOf(A)]}}),
+   m=>m.room==='kitchen'?sizeFix(1.950,'I am HUGE! I will never fit through the door! Push the red button IN and shrink me!',v=>v>1.3?'I am still stuck! Smaller!':'Too small! Now I am a crumb! Bigger!'):sizeFix(.3,'I am TINY! A spider just called me cute! Pull the red button OUT and make me big!',v=>v<.8?'I am still spider size! Bigger!':'WHOA! Too big! Smaller!')]},
+ {name:'Upstairs',done:m=>`We got the ${TREATS[m.treat]}! Now we go home. Easy. Nothing bad will happen.`,open(m){scene(m,'foyer').cut='wipe';cue(m,190,'happy',.5);m.mood='happy'},steps:[
+   plus(m=>`No ${TREATS[m.treat]} down here. It must be UPSTAIRS. Of course it is. Red plus!`),
+   {want:'pick',title:'What should I do?',say:()=>'Take me to the stairs!',tiles:moveTiles('slip','walk','dance'),yes:['walk'],oops:{slip:'That is how you come DOWN the stairs!',dance:'This is a SPOOKY house. No boogie!'},apply:m=>act(m,B('walk','happy',{to:{x:320,y:G,s:1}}))},
+   {want:'drop',title:'Drag me up the stairs',say:()=>'Now drag me UP! All the way to the top of the stairs!',zone:665,zy:250,ok:(x,e)=>Math.abs(x-665)<95&&Math.abs(e.y-250)<50,oops:(x,e)=>e.y>299?'Higher! Up, up, up! To the very top!':'Put my feet on the red carpet at the top!',then(m){Object.assign(m.hero().blocks.at(-1).to,{x:665,y:250,s:.85})}},
+   {want:'way',title:'Which way?',ways:[['attic','Attic','attic'],['bedroom','Bedroom','bedroom']],pre:m=>{scene(m,'upstairs').cut='iris';cue(m,480,'scared',.6);m.hero().blocks.push(goTo(690,{dur:1.200}));m.mood='scared'},say:()=>'MORE doors! Who designed this place? I am facing the bedroom. Flip me if you want the attic!',
+     facing:(m,d)=>d<0?'The ATTIC? There is a BAT on that sign, Finger! Flip me, or press GO!':'The BEDROOM! Maybe I can take a nap! Flip me, or press GO!',go(m,d){m.room2=d<0?'attic':'bedroom'}},
+   m=>({want:'next',title:m.room2==='attic'?'So dark up here':'A big bouncy bed',pre(m){scene(m,m.room2).cut='wipe';cue(m,160,'happy',.3);act(m,goTo(350));somebody(m.treat,760);m.mood='happy'},say:()=>m.room2==='attic'?'I see it! Over there! But... why does the ceiling have EYES?':'I see it! Over there! But first... that bed looks SO bouncy.',button:m.room2==='attic'?'Look up':'Bounce!',
+     apply(m){const t=now(),A=m.hero();if(m.room2==='attic'){act(m,B('stand','wow',{dur:.6}));hiss(.5,3000,.3);act(m,B('spin','wow',{dur:1,to:{x:430,y:G,s:1,r:540}}))}else{act(m,B('jump','laugh',{hi:1.500,dur:1,to:{x:480,y:392,s:.9}}));act(m,B('jump','laugh',{hi:2.300,dur:1.200,to:{x:480,y:G,s:1,r:540}}))}act(m,B('stand','wow',{dur:.5}));m.mood='scared';return[t,endOf(A)]}}),
+   m=>({want:'turn',title:'Use the blue button',pre:m=>{const A=m.hero(),q=spotOf(A);A.blocks.push(B('spin','scared',{dur:.9,to:{...q}}))},say:()=>m.room2==='attic'?'BATS! They turned me upside down! Now I AM a bat! Turn the blue button and fix me!':'I bounced TOO MUCH! I am stuck on my head! Turn the blue button and fix me!',ok:v=>near360(v)<=25,oops:()=>'Keep turning! I can still see my own feet!',then(m){m.hero().blocks.at(-1).f='happy';m.mood='happy'}}),
+   {want:'next',title:'There it is!',say:m=>`There it is! My beautiful ${TREATS[m.treat]}! Come to me!`,button:'Grab it!',apply(m){const t=now();act(m,B('run','laugh',{to:{x:665,y:G,s:1}}));act(m,B('dance','laugh',{dur:1.600}));return[t,now()]}}]},
+ {name:'The chase',done:()=>'Again! Again! No. Wait. Do NOT do that again.',open(m){const z=scene(m,'hallway');z.cut='wipe';z.bg.blocks[0].dur=1.600;cue(m,620,'happy',1.600);m.hero().start.dir=-1;m.mood='happy'},steps:[
+   {want:'pick',title:'What is behind me?',say:()=>'Finger? Why did it get so quiet? ...What is behind me?',at:0,tiles:()=>Object.keys(FOES).map(v=>[v,cap(FOES[v]),(x,w,h,t)=>paintTile(x,w,h,v,'stand','happy',t)]),apply(m,v){m.foe=v;[[250,462],[320,486],[160,496]].forEach(([x,y],i)=>foe(m,x-420,y,0,[B('jump','happy',{dur:1.300+i*.1,to:{x,y,s:1}}),B('jump','happy',{dur:4.100,to:{x,y,s:1}})]));m.hero().blocks[0].f='wow';m.mood='scared';return[0,1.600]}},
+   plus(m=>`${cap(FOES[m.foe])}! IN THE HOUSE! Do something! Red plus! Red plus!`),
+   {want:'pick',title:'What should I do?',say:()=>'Do not just sit there! What do I DO?!',tiles:moveTiles('walk','laugh','run'),yes:['run'],oops:{walk:'This is NOT the time for a nice walk!',laugh:'Ha ha. Very funny. They are RIGHT THERE!'},apply:m=>{const q=act(m,B('run','scared',{dur:4.100,dir:1,to:{x:620,y:G,s:1}}));return[q[0],q[0]+1.500]}},
+   {want:'pick',wide:1,title:'Make the hallway move',say:()=>'My legs are going but the HALLWAY is not! Make it move!',tiles:()=>[['0','Stop'],['90','Slow'],['390','Fast']].map(([v,n])=>[v,n,sceneTile('hallway',+v)]),yes:['390'],oops:{0:'That is what it is doing NOW!',90:'My GRANDMA has a faster hallway!'},apply(){Z.bg.blocks=[{id:uid(),v:0,dur:1.600},{id:uid(),v:390,dur:4.100}];rev++;return[1,5.700]}},
+   {want:'next',title:'The running part!',pre(m){scene(m,'hallway').cut='iris';const Y=448,q=.78,run=(A,a,d,x,o)=>A.blocks.push(B(a,'scared',{dur:d,to:{x,y:Y,s:q},...o}));
+       const A=somebody(m.heroCh,-140,{y:Y,s:q,blocks:[B('stand','scared',{dur:.2})]});run(A,'run',1.300,1100);fill(A,4);A.blocks.push(B('run','laugh',{dur:1.300,to:{x:-140,y:Y,s:q}}));fill(A,6.200);run(A,'run',1.300,1100);
+       for(let i=0;i<3;i++){const F=somebody(m.foe,-140-i*10,{y:Y+6-i*5,s:q,blocks:[B('stand','happy',{dur:.7+i*.25})]});run(F,'jump',1.300,1100);fill(F,2.900+i*.25);run(F,'jump',1.200,-140);fill(F,5.500+i*.2);run(F,'jump',1.200,1100)}
+       const T=somebody(m.treat,-140,{y:Y,s:.8,blocks:[B('stand','happy',{dur:6.900})]});run(T,'run',1.300,1100);rev++},at:0,
+     say:()=>'You know this part, Finger. EVERY spooky cartoon has this part. The running back and forth part! Push it!',button:'Run back and forth!',apply:()=>[0,now()+.1]}]},
+ {name:'Get out!',done:()=>'Close to the camera is BIG. You are basically a movie director now.',open(m){const z=scene(m,'mansion');z.cut='wipe';z.bg.light='day';Z.actors.push({id:uid(),ch:m.heroCh,at:0,start:{...DOOR,s:.5,dir:1},blocks:[B('stand','scared',{dur:.4})]});m.mood='scared'},steps:[
+   plus(()=>'OUT! OUT! Get me OUT of here! Red plus!'),
+   {want:'pick',title:'What should I do?',say:()=>'Away from the house! FAST!',tiles:moveTiles('dance','run','stand'),yes:['run'],oops:{dance:'We can dance when we are SAFE!',stand:'Standing?! That is the OPPOSITE of running!'},apply:m=>act(m,B('run','scared',{dur:1,to:{x:470,y:432,s:.5}}))},
+   {want:'drop',title:'Drag me to you',say:()=>'Drag me down the path! All the way to YOU, Finger! Save me!',zone:330,zy:490,ok:(x,e)=>e.y>462&&Math.abs(x-330)<120,oops:()=>'Closer! Down here, by the front!',then(m){Object.assign(m.hero().blocks.at(-1).to,{x:330,y:490})}},
+   {want:'size',title:'Make me big',say:()=>'I am right next to you, but I am still door-size! Close things look BIG! Pull the red button!',ok:v=>v>=.95,oops:()=>'Bigger! I am RIGHT HERE! I could touch the glass!',then(m){const b=m.hero().blocks.at(-1);b.to.s=1.150;b.f='happy';m.mood='happy'}}]},
+ {name:'The mask',ending:1,done:()=>'THE END! And we would NEVER have solved it without you and your nosy finger!',open(m){const z=scene(m,'mansion');z.cut='iris';m.helpCh=null;m.mood='mad';cue(m,640,'mad',.7);m.hero().start.dir=-1;somebody(m.treat,800);[[110,472],[215,488],[320,472]].forEach(([x,y])=>foe(m,x,y,0,[B('stand','happy',{dur:.7})]))},steps:[
+   lineStep('What do I say?',()=>'ENOUGH! No more running! Camera, get in here! Give me something TOUGH to say!',m=>m.hero(),()=>['Show me your REAL face!','This ends NOW!','Say you are sorry!'],'mad',m=>zoomOn(m.hero())),
+   myPlus(m=>m.hero(),()=>'Time to solve this mystery. Find my face on the left and tap MY red plus!',()=>'Not theirs! MINE! I am the one solving the mystery!',wide),
+   {want:'pick',title:'Who is under the mask?',lead:middleFoe,say:()=>'NO! Finger! Do NOT pull off my mask! You will never guess who I really... HEY!',tiles:m=>Object.keys(CAST).filter(v=>v!==m.heroCh).map(v=>[v,CAST[v].name,(x,w,h,t)=>paintTile(x,w,h,v,'stand','wow',t)]),
+     apply(m,v){const t=sync(),[a,b,c]=foes(),q=spotOf(b);did(m.hero(),B('jump','mad',{dur:.9,to:{x:470,y:G,s:1}}));m.helpCh=v;did(b,B('poof','happy',{dur:1.200,to:{...q,x:-300}}));b.gone=true;const N={id:uid(),ch:v,at:t+.5,start:{...q,dir:1},blocks:[B('stand','wow',{dur:1.900})]};Z.actors.push(N);for(const f of[a,c]){const p=spotOf(f);fill(f,t+.9);did(f,B('jump','happy',{dur:1.300,dir:-1,to:{...p,x:p.x-460}}))}did(m.hero(),B('stand','wow',{dur:1}));return[t,now()]}},
+   lineStep('Busted! What do I say?',()=>'Okay, okay! It was ME! Stop zooming in! ...Fine. What do I say?',m=>m.help(),()=>['I just wanted a friend.','It was ME the whole time!','You and your nosy FINGER!'],'sad',m=>zoomOn(m.help())),
+   meetStep(m=>`You could have just ASKED to share my ${TREATS[m.treat]}! Finger, how do we make up?`),
+   lineStep('Make me say something silly!',()=>'Last close-up! I have been brave ALL night. Let me say something SILLY!',m=>m.hero(),m=>[`I already ate the ${TREATS[m.treat]}.`,'I DID pee a little.','Can we go again?','My underpants are on my head!'],'sneaky',m=>zoomOn(m.hero())),
+   everybody]}
+];
+function unmasked(me){const N=nameOf(me.heroCh),T=TREATS[me.treat];wrapUp(me,`${N} and the Haunted Mansion`,[`${N} walked up to the haunted mansion.`,`${N} went inside.`,'Which way?',me.room?`Something strange in the ${me.room}.`:'Something strange happened.','Up the stairs!','Which way now?',`The ${T}! They found it!`,`The ${FOES[me.foe]} chased ${N}!`,'Back and forth and back and forth.','Out the front door!',`The mystery was solved. It was ${nameOf(me.helpCh)}!`])}
 RUN[RUN.length-1]=RUN_END;TWIST[TWIST.length-1]=TWIST_END;
 function payback(me){const N=nameOf(me.heroCh),F=nameOf(me.helpCh);wrapUp(me,`${N} and the Upside Down Day`,[`${N} was having a great day.`,`${F} turned ${N} upside down!`,`${N} ran the wrong way.`,`${N} got teeny tiny.`,`A giant somersault!`])}
 const TALES=[
-  {id:'run',save:KEY_()+'.story',made:KEY_()+'.made',chapters:RUN,finale,lib(me,p,gap){gap(me.heroCh&&nameOf(me.heroCh));p.append(' was ');gap(HERE[me.place]);p.append(' when the ');gap(FOES[me.foe]);p.append(' came. Then ');gap(me.helpCh&&nameOf(me.helpCh));p.append(' had a plan: ');gap(me.plan&&PLANS[me.plan].does);p.append('!');}},
-  {id:'twist',save:KEY_()+'.story2',made:KEY_()+'.made2',chapters:TWIST,finale:payback,lib(me,p,gap){gap(me.heroCh&&nameOf(me.heroCh));p.append(' was ');gap(HERE[me.place]);p.append(' looking for a ');gap(TREATS[me.treat]);p.append('. But sneaky ');gap(me.helpCh&&nameOf(me.helpCh));p.append(' turned everything upside down!')}}
+  {id:'run',el:'poster',save:KEY_()+'.story',made:KEY_()+'.made',chapters:RUN,finale,lib(me,p,gap){gap(me.heroCh&&nameOf(me.heroCh));p.append(' was ');gap(HERE[me.place]);p.append(' when the ');gap(FOES[me.foe]);p.append(' came. Then ');gap(me.helpCh&&nameOf(me.helpCh));p.append(' had a plan: ');gap(me.plan&&PLANS[me.plan].does);p.append('!');}},
+  {id:'haunt',el:'poster3',save:KEY_()+'.story3',made:KEY_()+'.made3',chapters:HAUNT,finale:unmasked,lib(me,p,gap){gap(me.heroCh&&nameOf(me.heroCh));p.append(' went into a haunted mansion to find a ');gap(TREATS[me.treat]);p.append('. But it was full of ');gap(FOES[me.foe]);p.append('! And it was really ');gap(me.helpCh&&nameOf(me.helpCh));p.append(' all along!')}},
+  {id:'twist',el:'poster2',save:KEY_()+'.story2',made:KEY_()+'.made2',chapters:TWIST,finale:payback,lib(me,p,gap){gap(me.heroCh&&nameOf(me.heroCh));p.append(' was ');gap(HERE[me.place]);p.append(' looking for a ');gap(TREATS[me.treat]);p.append('. But sneaky ');gap(me.helpCh&&nameOf(me.helpCh));p.append(' turned everything upside down!')}}
 ];
 let STORY=RUN;
 const savedStory=(T=TALES[0])=>{try{const v=JSON.parse(localStorage.getItem(T.save));return v&&v.c<T.chapters.length?v:null}catch{return null}};
@@ -1134,17 +1234,17 @@ function speak(text,voice){if(mute)return;const y=window.speechSynthesis;
 function point(el){const h=$('hand');h.toggleAttribute('hidden',!el);if(el){const b=el.getBoundingClientRect();h.style.left=b.left+b.width*.55+'px';const low=b.bottom+34>innerHeight;h.style.top=low?b.top-52+'px':b.top+b.height*.6+'px';h.style.rotate=low?'180deg':''}}
 function lesson(tale=TALES[0],from=null){
   stop();STORY=tale.chapters;if(!LS)saveNow();
-  const me=LS={tale,treat:null,was:LS?LS.was:P,c:0,i:0,heroCh:null,place:null,foe:null,helpCh:null,plan:null,help:()=>Z.actors.find(a=>a.ch===me.helpCh),mood:'happy',rows:()=>{const q=STORY[me.c].steps[me.i],f=me.focus();return q?.all&&!me.rest?[...new Set([me.hero(),me.help(),me.foe&&foes()[1]])].filter(Boolean):Z.actors.filter(a=>a===f)},focus:()=>{const q=STORY[me.c].steps[Math.min(me.i,STORY[me.c].steps.length-1)];return q.lead?q.lead(me):me.hero()},zone:0,busy:false,rest:false,since:0,line:'',who:null,hint:false,hero:()=>Z.actors.find(a=>a.ch===(STORY[me.c].villain?me.foe:me.heroCh))};
+  const me=LS={tale,treat:null,was:LS?LS.was:P,c:0,i:0,heroCh:null,place:null,foe:null,helpCh:null,plan:null,help:()=>Z.actors.find(a=>a.ch===me.helpCh),mood:'happy',step:i=>{const q=STORY[me.c].steps[i];return typeof q==='function'?q(me):q},rows:()=>{const q=me.step(me.i),f=me.focus();return q?.all&&!me.rest?[...new Set([me.hero(),me.help(),me.foe&&foes()[1]])].filter(Boolean):Z.actors.filter(a=>a===f)},focus:()=>{const q=me.step(Math.min(me.i,STORY[me.c].steps.length-1));return q.lead?q.lead(me):me.hero()},zone:0,busy:false,rest:false,since:0,line:'',who:null,hint:false,hero:()=>Z.actors.find(a=>a.ch===(STORY[me.c].villain?me.foe:me.heroCh))};
   P={id:uid(),title:'My story',scenes:[]};Z=null;
-  if(from){Object.assign(me,{c:from.c,heroCh:from.heroCh,place:from.place,foe:from.foe,helpCh:from.helpCh,plan:from.plan,treat:from.treat,mood:from.mood});P=mend(from.p);S.si=P.scenes.length-1;Z=P.scenes.at(-1)}
+  if(from){Object.assign(me,{c:from.c,heroCh:from.heroCh,place:from.place,foe:from.foe,helpCh:from.helpCh,plan:from.plan,treat:from.treat,room:from.room,mood:from.mood});P=mend(from.p);S.si=P.scenes.length-1;Z=P.scenes.at(-1)}
   undo=[];redo=[];S.view='scene';S.sel=null;S.t=0;S.vb=0;document.body.dataset.lesson=1;$('shelf').hidden=true;
-  const step=()=>STORY[me.c].steps[me.i];
+  const step=()=>me.step(me.i);
   const talk=(text,who)=>{me.line=text;me.who=who===undefined?me.hero():who;$('coach').hidden=false;$('coach').firstChild.textContent=text;$('coach').lastChild.style.display=me.who?'':'none';me.since=performance.now();speak(text,me.who?DEF[me.who.ch].voice||110:240);dirty=true};
   const chapter=()=>{me.rest=false;me.i=0;
-    try{localStorage.setItem(tale.save,JSON.stringify({c:me.c,heroCh:me.heroCh,place:me.place,foe:me.foe,helpCh:me.helpCh,plan:me.plan,treat:me.treat,mood:me.mood,p:P}))}catch{}
+    try{localStorage.setItem(tale.save,JSON.stringify({c:me.c,heroCh:me.heroCh,place:me.place,foe:me.foe,helpCh:me.helpCh,plan:me.plan,treat:me.treat,room:me.room,mood:me.mood,p:P}))}catch{}
     STORY[me.c].open?.(me);cache.clear();rev++;S.sel=null;TL.scrollLeft=0;begin()};
-  const begin=()=>{const q=step();q.pre?.(me);cache.clear();rev++;const A=me.hero();me.busy=false;me.want=q.want;me.zone=q.want==='drop'?q.zone:0;me.hint=false;
-    S.sel=['drop','size','turn','flip'].includes(q.want)?{kind:'block',actor:A.id,block:A.blocks.at(-1).id}:null;S.end='end';rev++;S.t=q.at??(STORY[me.c].ending?now():A?endOf(A):0);ui();
+  const begin=()=>{const q=step();q.pre?.(me);cache.clear();rev++;const A=me.hero();me.busy=false;me.want=q.want;me.zone=q.want==='drop'?q.zone:0;me.zy=q.zy||0;me.hint=false;me.turned=false;
+    S.sel=['drop','size','turn','flip','way'].includes(q.want)?{kind:'block',actor:A.id,block:A.blocks.at(-1).id}:null;S.end='end';rev++;S.t=q.at??(STORY[me.c].ending?now():A?endOf(A):0);ui();
     TL.scrollLeft=A?Math.max(0,S.t*CONFIG.pps-150):0;talk(q.say(me),q.who?q.who(me):q.lead?q.lead(me):A)};
   const next=()=>{if(LS!==me)return;me.i++;if(step())return begin();
     me.want='next';me.rest=true;me.busy=false;S.sel=null;ui();talk(STORY[me.c].done(me),null);[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,f,.22,'triangle',.3),i*110))};
@@ -1155,11 +1255,14 @@ function lesson(tale=TALES[0],from=null){
       const A=me.hero(),f=track(A).at(-1).to,b=B(v,v==='slip'?'wow':'happy');if(MOVES[v].go)b.to={x:f.x+(v==='walk'?140:0),y:f.y,s:f.s};A.blocks.push(b);rev++;const g=track(A).at(-1);
       return show([g.t0,g.t1],()=>{A.blocks.pop();rev++;S.t=endOf(A);me.busy=false;ui();talk(q.oops[v])})}
     const span=q.apply(me,v);cache.clear();rev++;tone(300,900,.2,'triangle',.25);if(span){$('coach').hidden=true;show(span,next)}else{ui();setTimeout(next,350)}};
+  me.dir=()=>{const g=track(me.hero()).at(-1);return g.to.x<g.from.x?-1:1};
+  me.goWay=()=>{const q=step(),d=me.dir();if(me.busy)return;me.busy=true;tone(300,900,.2,'triangle',.3);q.go(me,d);const g=track(me.hero()).at(-1);$('coach').hidden=true;show([g.t0,g.t1],next)};
   me.miss=()=>{const q=step();if(me.busy||me.rest)return;tone(260,170,.2,'triangle',.3);me.hint=true;talk(q.wrong?q.wrong(me):'Not that one!',me.focus())};
   me.on=ev=>{const q=step();if(me.busy||me.rest||!q||q.want!==ev)return;
+    if(ev==='way'){const b=me.hero().blocks.at(-1),g=track(me.hero()).at(-1);b.to.x=2*g.from.x-b.to.x;rev++;me.turned=true;tone(500,700,.1,'triangle',.3);S.t=track(me.hero()).at(-1).t1;ui();return talk(q.facing(me,me.dir()))}
     if(ev==='plus'){tone(500,800,.12,'triangle',.3);return next()}
     const A=me.hero(),e=track(A).at(-1).to,v={drop:e.x,size:e.s,turn:e.r}[ev];if(ev==='flip'){const b=A.blocks.at(-1);b.to.x=2*track(A).at(-1).from.x-b.to.x;delete b.dir;rev++}
-    else if(!q.ok(v)){ui();return talk(q.oops(v))}if(ev==='turn'){A.blocks.at(-1).to.r=Math.round(v/360)*360;rev++}q.then?.(me);rev++;
+    else if(!q.ok(v,e)){ui();return talk(q.oops(v,e))}if(ev==='turn'){A.blocks.at(-1).to.r=Math.round(v/360)*360;rev++}q.then?.(me);rev++;
     tone(520,1040,.25,'triangle',.35);me.busy=true;me.zone=0;const g=track(A).at(-1);$('coach').hidden=true;show([g.t0,g.t1],next)};
   const big=(n,f)=>{const b=document.createElement('button');b.className='btn big hot';b.id='onward';b.textContent=n;b.onclick=()=>{audio();f()};$('tiles').append(b)};
   me.panel=title=>{const box=$('tiles'),q=step();
@@ -1168,6 +1271,7 @@ function lesson(tale=TALES[0],from=null){
       const nx=STORY[me.c+1];return big(nx?`Next: ${nx.name}`:'Watch my cartoon!',()=>{if(!nx)return tale.finale(me);me.c++;chapter()})}
     title(q.title);
     if(q.want==='pick')return q.tiles(me).forEach(([v,n,draw])=>{if(!q.words)return tile(n,draw,0,()=>me.chose(v),{wide:q.wide});const b=document.createElement('button');b.className='btn big line';b.textContent=v;b.onclick=()=>{audio();me.chose(v)};box.append(b)});
+    if(q.want==='way'){const o=q.ways[me.dir()<0?0:1];tile(o[1],sceneTile(o[0],0),0,me.goWay,{wide:1});big(`Go to the ${o[2]}!`,me.goWay);return}
     if(q.want==='next'&&!me.busy)big(q.button,()=>{if(me.busy)return;me.busy=true;point(null);$('coach').hidden=true;const span=q.apply(me);cache.clear();rev++;TL.scrollLeft=0;show(span,next)});
     const c=document.createElement('canvas'),x=c.getContext('2d'),C=DEF[(me.focus()||me.hero()).ch];c.id='closeup';c.width=720;c.height=540;c.setAttribute('aria-hidden','true');box.append(c);
     const L=t=>{x.clearRect(0,0,720,540);x.save();x.translate(345,280);x.scale(3.350,3.350);x.rotate((calm?0:Math.sin(t*2.2)*.05)+(track(me.focus()||me.hero()).at(-1)?.to.r||0)*PI/180);const gab=performance.now()-me.since<me.line.length*62;C.prop?(x.translate(0,C.bh*.62),x.scale(1.35,1.35),C.draw(x,t)):drawHead(x,C,me.mood,t,gab&&!calm?Math.abs(Math.sin(t*11)*.7+Math.sin(t*17.3)*.4):0);x.restore()};L.el=c;live.push(L);L(.4)};
@@ -1175,7 +1279,7 @@ function lesson(tale=TALES[0],from=null){
     if(me.who&&!$('coach').hidden){const st=at(me.who,S.t),r=stage.getBoundingClientRect(),c=$('coach').getBoundingClientRect();$('coach').style.setProperty('--tx',clamp(r.left+(st.x*S.V.k+S.V.ox)/W*r.width-c.left,24,c.width-24)+'px')}
     if(me.busy||S.playing)return point(null);
     const q=step(),late=performance.now()-me.since>6000;let el=null;
-    if(me.rest||me.want==='next')el=$('onward');else if(me.want==='plus'){if(!q.all||me.hint||late)el=TL.querySelector(`[data-add="${me.focus()?.id}"]`)}else if(me.want==='pick'&&q.yes&&(me.hint||late))el=$('tiles').children[q.tiles(me).findIndex(o=>q.yes.includes(o[0]))];
+    if(me.rest||me.want==='next'||(me.want==='way'&&(me.turned||late)))el=$('onward');else if(me.want==='plus'){if(!q.all||me.hint||late)el=TL.querySelector(`[data-add="${me.focus()?.id}"]`)}else if(me.want==='pick'&&q.yes&&(me.hint||late))el=$('tiles').children[q.tiles(me).findIndex(o=>q.yes.includes(o[0]))];
     point(el)};
   chapter();
 }
@@ -1183,19 +1287,20 @@ function lesson(tale=TALES[0],from=null){
 function pie(c,n){c.clearRect(0,0,260,260);c.save();c.translate(130,130);c.fillStyle='#fff0bf';c.strokeStyle=INK;c.lineWidth=6;const d=ell(0,0,118,118);c.fill(d);c.stroke(d);
   for(let i=0;i<STORY.length;i++){const g1=2*PI/STORY.length,a=-PI/2+i*g1,q=new Path2D();q.moveTo(0,0);q.arc(0,0,118,a,a+g1);q.closePath();if(i<n){c.fillStyle='#d98a35';c.fill(q);const k=new Path2D();k.moveTo(0,0);k.arc(0,0,98,a,a+g1);c.fillStyle='#ffd35c';c.fill(k);c.fillStyle='#d8432b';for(const[e,g]of[[.3,72],[.72,78],[.5,42]])c.fill(ell(Math.cos(a+g1*e)*g,Math.sin(a+g1*e)*g,12,12))}c.lineWidth=5;c.stroke(q)}c.restore()}
 // the glowing spot to drag to, with a hand showing how
-function landing(c,p){const x=LS.zone,t=performance.now()/1000;if(!x)return;c.save();
+function landing(c,p){const x=LS.zone,t=performance.now()/1000,Y=LS.zy||G;if(!x)return;c.save();c.translate(0,Y-G);
   const g=1+.08*Math.sin(t*4);c.strokeStyle=INK;c.lineWidth=13;const e=ell(x,G+6,54*g,15*g);c.stroke(e);c.strokeStyle='#ffc928';c.lineWidth=7;c.stroke(e);c.fillStyle='rgba(255,201,40,.45)';c.fill(e);
   const d=Math.sin(t*4)*8;const ar=poly([[x-26,G-116+d],[x+26,G-116+d],[x,G-72+d]],6);c.fillStyle='#e3371e';c.fill(ar);c.strokeStyle=INK;c.lineWidth=5;c.stroke(ar);
-  if(!drag){const u=calm?.5:ease(clamp((t%2)/1.4,0,1));c.globalAlpha=t%2>1.7&&!calm?0:1;handAt(c,lerp(p.x,x,u),G-44);c.restore();return}c.restore()}
+  if(!drag){const u=calm?.5:ease(clamp((t%2)/1.4,0,1));c.globalAlpha=t%2>1.7&&!calm?0:1;handAt(c,lerp(p.x,x,u),G-44+lerp(p.y-Y,0,u));c.restore();return}c.restore()}
 function handAt(c,x,y){c.translate(x-38,y-16);c.scale(3.400,3.400);const h=new Path2D('M9 15V4.500a2.500 2.500 0 015 0V13l7.500 1.800c2 .5 3 2 2.700 4L23 26c-.4 2.500-2 4-4.500 4H13c-2 0-3.300-.7-4.400-2.300L3.500 20.500c-1.700-2.600 1.300-4.700 3.300-2.700z');c.fillStyle='#fff';c.fill(h);c.lineWidth=2;c.strokeStyle=INK;c.stroke(h)}
 function leave(keepIt){const me=LS;if(!me)return;stop();try{speechSynthesis.cancel()}catch{}LS=null;delete document.body.dataset.lesson;$('coach').hidden=true;point(null);$('play').classList.remove('go');open(keepIt?P:me.was);if(keepIt){S.pick=Z.id;ui()}$('story').scrollTop=0}
 $('done').onclick=()=>{audio();if(Z.actors.reduce((a,b)=>a+b.blocks.length,0)<=P.finale.n&&(!P.finale.look||P.finale.look===looks()))return shout('Hey! Nothing happened yet! Give somebody a red plus first!',300);P.finale_tale=P.finale.tale==='twist'?'2':'';delete P.finale;try{localStorage.setItem(KEY_()+'.made'+(P.finale_tale||''),'1')}catch{}delete P.finale_tale;keep();S.view='story';ui();watch()};
-$('quit').onclick=()=>leave(false);TALES.forEach((T,i)=>{$('poster'+(i?2:'')).onclick=()=>{audio();if(P.finale&&P.finale.tale===T.id&&P.scenes.some(z=>z.id===P.finale.z))return enter(P.scenes.findIndex(z=>z.id===P.finale.z));lesson(T,savedStory(T))}});
+$('quit').onclick=()=>leave(false);TALES.forEach((T,i)=>{$(T.el).onclick=()=>{audio();if(P.finale&&P.finale.tale===T.id&&P.scenes.some(z=>z.id===P.finale.z))return enter(P.scenes.findIndex(z=>z.id===P.finale.z));lesson(T,savedStory(T))}});
 let posterArt;function poster(){const has=k=>{try{return!!localStorage.getItem(k)}catch{return false}};$('story').insertBefore($('posters'),TALES.every(T=>has(T.made))?null:$('cards'));
-  TALES.forEach((T,i)=>{const go=savedStory(T);$('poster'+(i?2:'')).querySelector('small').textContent=P.finale?.tale===T.id?'Finish your ending':go&&go.c?`Keep going: ${go.c} of ${T.chapters.length} done`:has(T.made)?'Make another one':i?'Story 2. Somebody is playing tricks':'Story 1. Who runs? From what?'});
+  TALES.forEach((T,i)=>{const go=savedStory(T);$(T.el).querySelector('small').textContent=P.finale?.tale===T.id?'Finish your ending':go&&go.c?`Keep going: ${go.c} of ${T.chapters.length} done`:has(T.made)?'Make another one':['Episode 1. Who runs? From what?','Episode 2. Do you dare go in?','Episode 3. Somebody is playing tricks'][i]});
   if(posterArt)return;posterArt=true;const sit=()=>B('stand','happy',{dur:1});
   const art=(el,place,light,cast)=>{const z=makeScene('blank',[],{scene:place,light});for(const[ch,x,y,b,o]of cast)z.actors.push({id:uid(),ch,at:0,start:{x,y,s:1,dir:1,...o},blocks:[b]});const big=document.createElement('canvas');big.width=960;big.height=540;still(big.getContext('2d'),960,540,z,.45);$(el).firstChild.getContext('2d').drawImage(big,0,-140)};
   art('poster','canyon','day',[['hole',520,540,sit()],['tomato',240,466,sit()],['broccoli',160,484,sit()],['ghost',320,492,sit()],['pepper',430,G,B('jump','scared',{to:{x:650,y:G,s:1}})]]);
+  art('poster3','mansion','day',[['bram',330,500,B('stand','scared',{dur:1})],['pip',200,505,B('stand','scared',{dur:1})],['ghost',700,470,sit(),{dir:-1}],['ghost',820,490,sit(),{dir:-1}]]);
   art('poster2','meadow','day',[['bram',520,G-8,B('stand','wow',{dur:1}),{r:180}],['pip',740,G,B('dance','laugh',{dur:2}),{dir:-1}],['cake',300,G,sit(),{r:-25}]])}
 
 /* ========== WATCH and VIDEO ========== */
@@ -1236,7 +1341,7 @@ $('fresh').onclick=()=>open(blank());
 function start(d){let p=d&&d.p;if(!p)try{p=shelf()[localStorage.getItem(KEY+'.now')]?.p}catch{}const first=!p;open(p||starter());if(first)lesson();dirty=true;requestAnimationFrame(frame);
   document.fonts?.ready.then(()=>{for(const k in tiles)delete tiles[k];big=[];ui()})}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({p:LS?LS.was:P}));hot?.ready?hot.ready(start):start(hot?.data??{});
-window.studio={tall,drawChar,CAST,poseOf,knob,picked,play,lens,get LS(){return LS},get P(){return P},get Z(){return Z},S,total,camera,track,at};
+window.studio={SCENES,still,makeScene,tall,drawChar,CAST,poseOf,knob,picked,play,lens,get LS(){return LS},get P(){return P},get Z(){return Z},S,total,camera,track,at};
 }
 </script>
 </body></html>

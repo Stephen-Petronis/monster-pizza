@@ -237,7 +237,7 @@ window.MONSTER_PIZZA = {
     {
       id: "pepperoni-pictures",
       title: "Pepperoni Pictures",
-      blurb: "Make your own cartoons! Pick a star, pick a villain, and help them escape. Two stories teach you how, then the ending is all yours. Starring Princess Pip and Bram.",
+      blurb: "Make your own cartoons! The characters boss you around and you run the show. Three episodes: a big escape, a haunted mansion, and an upside down prank day. Starring Princess Pip and Bram.",
       url: "games/pepperoni-pictures/index.html",     // lives inside this repo
       screen: "games/pepperoni-pictures/screen.gif",  // no drawn cabinet yet: uses the built-in one
       color: "#e3371e",
